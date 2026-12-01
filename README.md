@@ -137,23 +137,23 @@ The widget is styled to blend in with the default styling of other button widget
 Some CSS custom properties are defined to allow for more detailed control over widget styling:
 
 ```
-	// Menu container
-    --widget-actions-dropdown-menu-min-width
-    --widget-actions-dropdown-menu-bg
-    --widget-actions-dropdown-menu-border-width
-    --widget-actions-dropdown-menu-border-color
-    --widget-actions-dropdown-menu-border-radius
-    --widget-actions-dropdown-menu-box-shadow
-    --widget-actions-dropdown-menu-z-index
+// Menu container
+--widget-actions-dropdown-menu-min-width
+--widget-actions-dropdown-menu-bg
+--widget-actions-dropdown-menu-border-width
+--widget-actions-dropdown-menu-border-color
+--widget-actions-dropdown-menu-border-radius
+--widget-actions-dropdown-menu-box-shadow
+--widget-actions-dropdown-menu-z-index
 
-    // Menu item
-    --widget-actions-dropdown-menu-item-spacing-block
-    --widget-actions-dropdown-menu-item-spacing-inline
+// Menu item
+--widget-actions-dropdown-menu-item-spacing-block
+--widget-actions-dropdown-menu-item-spacing-inline
 
-    // Menu divider
-    --widget-actions-dropdown-menu-divider-spacing-top
-    --widget-actions-dropdown-menu-divider-spacing-bottom
-    --widget-actions-dropdown-menu-divider-height
+// Menu divider
+--widget-actions-dropdown-menu-divider-spacing-top
+--widget-actions-dropdown-menu-divider-spacing-bottom
+--widget-actions-dropdown-menu-divider-height
 ```
 
 ## FAQ
