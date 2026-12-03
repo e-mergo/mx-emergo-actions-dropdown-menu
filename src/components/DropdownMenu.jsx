@@ -1,6 +1,5 @@
 import { createElement, Fragment } from "react";
 import * as _ from "lodash-es";
-import { v4 as uuid } from "uuid";
 import classNames from "classnames";
 import { Menu } from "./Menu";
 import { MenuDivider } from "./MenuDivider";
@@ -10,6 +9,7 @@ import { MenuItemEnum } from "./MenuItemEnum";
 import { MenuItemWidgets } from "./MenuItemWidgets";
 import { getMenuItemList } from "./getMenuItemList";
 import { keysToHideByMenuItemType } from "../mappings";
+import { createHierarchy } from "../menu-hierarchy";
 import { setupActionCallback } from "../util";
 
 /**
@@ -60,68 +60,6 @@ export function DropdownMenu({
     tabIndex,
     style
 }) {
-    // Holds the menu levels
-    const levels = [0];
-
-    /**
-     * Create list of items in hierarchy from flat list
-     *
-     * @param  {Array} _items Flat list of items to parse
-     * @param  {Array} list   Optional. List to add items to.
-     * @return {Array}        Items in hierarchy
-     */
-    const createHierarchyFromFlatList = (_items, list) => {
-        list = list || [];
-
-        // Iterate over list up to a submenu end
-        _items.every((item, index) => {
-            // Skip item if it was part of a submenu
-            if (levels[levels.length - 1]) {
-                levels[levels.length - 1]--;
-                return true;
-            }
-
-            // Indicate number of items to skip in previous levels
-            if (levels.length > 1) {
-                levels.every((i, ix, j) => {
-                    if (ix < j.length - 1) {
-                        levels[ix] = i + 1;
-                        return true;
-                    } else {
-                        return false;
-                    }
-                });
-            }
-
-            // Start new submenu in the list
-            if ("submenu" === item.itemType) {
-                levels.push(0);
-                list.push({ ...item, list: createHierarchyFromFlatList(_items.slice(index + 1)) });
-
-                // End iteration for submenu
-            } else if ("submenuEnd" === item.itemType) {
-                // Only end submenu when one is started
-                if (levels.length > 1) {
-                    levels.pop();
-                    return false;
-                }
-
-                // Add other items (action, actionList, divider) to the list
-            } else {
-                list.push(item);
-            }
-
-            // Always end submenu on the last item
-            if (index === _items.length - 1) {
-                levels.pop();
-            }
-
-            return true;
-        });
-
-        return list;
-    };
-
     /**
      * Create menu item elements from a list of items in hierarchy
      *
@@ -237,27 +175,16 @@ export function DropdownMenu({
             })
 
             // Setup elements
-            .map(props => {
-                const itemType = props.itemType;
-                const key = uuid();
-
-                // Remove for component render
-                delete props.itemType;
-
+            // Separate the item type and the stable key from the component props
+            .map(({ itemType, key, ...props }) => {
                 switch (itemType) {
                     // List of menu items
                     case "actionList": {
-                        // Explicit key attribution to satisfy linter react/jsx-key
                         return (
                             <Fragment key={key}>
-                                {props.items.map(itemProps => {
-                                    const itemKey = itemProps.key;
-
-                                    // Remove unintended attributes
-                                    delete itemProps.key;
-
-                                    return <MenuItem key={itemKey} {...itemProps} />;
-                                })}
+                                {props.items.map(({ key: itemKey, ...itemProps }) => (
+                                    <MenuItem key={itemKey} {...itemProps} />
+                                ))}
                             </Fragment>
                         );
                     }
@@ -314,7 +241,7 @@ export function DropdownMenu({
             tabIndex={tabIndex || 0}
             style={style}
         >
-            {createMenuItems(createHierarchyFromFlatList(items), {
+            {createMenuItems(createHierarchy(items), {
                 menuClassName: menuClassName
             })}
         </Menu>
