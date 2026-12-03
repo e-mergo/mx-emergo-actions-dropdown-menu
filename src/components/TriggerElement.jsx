@@ -5,7 +5,7 @@ import { Caption } from "./Caption";
 import { Icon } from "./Icon";
 import { MenuButton } from "./MenuButton";
 import { MenuCustomTrigger } from "./MenuCustomTrigger";
-import { TriggerKind } from "../trigger-kind";
+import { TriggerKind } from "../util/trigger-kind";
 
 /**
  * TriggerElement element

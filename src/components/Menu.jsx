@@ -27,7 +27,7 @@ import {
 import classNames from "classnames";
 import { MenuContext } from "./MenuContext";
 import { TriggerElement } from "./TriggerElement";
-import { getTriggerKind, TriggerKind } from "../trigger-kind";
+import { getTriggerKind, TriggerKind } from "../util/trigger-kind";
 
 /**
  * MenuComponent element

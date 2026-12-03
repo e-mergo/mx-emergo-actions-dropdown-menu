@@ -1,6 +1,6 @@
 import * as _ from "lodash-es";
-import { keysToHideByMenuItemType } from "../mappings";
-import { setupActionCallback } from "../util";
+import { keysToHideByMenuItemType } from "../util/mappings";
+import { setupActionCallback } from "../util/action-callback";
 
 /**
  * Return the MenuItemList items

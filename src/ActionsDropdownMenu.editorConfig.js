@@ -1,6 +1,6 @@
 import { hidePropertiesIn, hideNestedPropertiesIn } from "@mendix/pluggable-widgets-tools";
-import { keysToHideByMenuItemType } from "./mappings";
-import { getTriggerKind, TriggerKind } from "./trigger-kind";
+import { keysToHideByMenuItemType } from "./util/mappings";
+import { getTriggerKind, TriggerKind } from "./util/trigger-kind";
 
 // Define captions of menu item types, matching the type names in Studio Pro
 const menuItemTypeCaptions = {
