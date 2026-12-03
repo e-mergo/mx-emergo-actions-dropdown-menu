@@ -1,4 +1,4 @@
-import { createElement, forwardRef, Fragment, useContext, useRef, useState, useEffect } from "react";
+import { createElement, forwardRef, useContext, useRef, useState, useEffect } from "react";
 import {
     FloatingFocusManager,
     FloatingList,
@@ -25,12 +25,9 @@ import {
     useListItem
 } from "@floating-ui/react";
 import classNames from "classnames";
-import { ButtonGroup } from "./ButtonGroup";
-import { Caption } from "./Caption";
-import { Icon } from "./Icon";
-import { MenuCustomTrigger } from "./MenuCustomTrigger";
-import { MenuButton } from "./MenuButton";
 import { MenuContext } from "./MenuContext";
+import { TriggerElement } from "./TriggerElement";
+import { getTriggerKind, TriggerKind } from "../trigger-kind";
 
 /**
  * MenuComponent element
@@ -121,26 +118,23 @@ export const MenuComponent = forwardRef(
         // Check whether the current node is nested
         const isNested = parentId !== null;
 
-        // Check whether to render the element as a link
-        const isLink = !isNested && "link" === renderMode;
+        // Determine which element triggers the menu
+        const triggerKind = getTriggerKind({
+            isNested,
+            renderMode,
+            hasOnClick: !!props.onClick,
+            hasItems: !!children.length,
+            hideDropdownWhenEmpty
+        });
 
-        // Check whether the root button also triggers actions. Not for links.
-        const isActionButton = !isNested && !!props.onClick && !isLink;
+        // Check whether the root menu is rendered as a link
+        const isLink = TriggerKind.LINK === triggerKind;
 
-        // Check whether to render the dropdown widget
-        const renderWidget = !isNested && "yes" === hideDropdownWhenEmpty ? !!children.length : true;
+        // Check whether the root menu is split into an action button and a dropdown button
+        const isSplit = TriggerKind.SPLIT === triggerKind;
 
-        // Check whether to render the custom trigger
-        const showCustomTrigger = renderWidget && !isNested && "custom" === renderMode;
-
-        // Check whether to show the root menu button
-        const showDropdownIcon = !isNested && "icon" === hideDropdownWhenEmpty ? !!children.length : true;
-
-        // Check whether to show the root menu button
-        const showDropdownButton = renderWidget && !showCustomTrigger && (!isActionButton || showDropdownIcon);
-
-        // Check whether to show the root action button
-        const showActionButton = renderWidget && isActionButton && !!actionButtonVisible?.value;
+        // Check whether to show the dropdown icon
+        const showDropdownIcon = isNested || "icon" !== hideDropdownWhenEmpty || !!children.length;
 
         // Check whether the UI is in RTL
         const isRtl = "rtl" === window.mx.session.sessionData.uiconfig.direction; // Mx global
@@ -222,6 +216,44 @@ export const MenuComponent = forwardRef(
             typeahead
         ]);
 
+        // Single merged ref for the element that anchors the menu
+        const triggerRef = useMergeRefs([refs.setReference, ref, forwardedRef]);
+
+        // Reference props for the trigger element
+        const triggerProps =
+            TriggerKind.CUSTOM === triggerKind
+                ? getReferenceProps({
+                      style,
+                      tabIndex,
+                      ...props
+                  })
+                : getReferenceProps({
+                      ...(!isSplit && { style }),
+                      ...parent.getItemProps({
+                          ...(!isSplit && props),
+                          onFocus(event) {
+                              if (!isSplit) props.onFocus?.(event);
+                              setHasFocusInside(false);
+                              parent.setHasFocusInside(true);
+                          }
+                      }),
+                      onClick(event) {
+                          if (isLink) {
+                              // Ignore anchor href link
+                              event.preventDefault();
+
+                              // Allow links to execute onClick action when clicking the dropdown.
+                              // The link's onClick event is only exposed when using hover interaction
+                              // so the link is actionable while the menu still opens. For click
+                              // interaction no action should run when clicking to open the menu.
+                              if ("hover" === interaction) {
+                                  props.onClick?.(event);
+                                  tree.events.emit("click");
+                              }
+                          }
+                      }
+                  });
+
         // Trigger 'menuopen' event when the menu is opened
         useEffect(() => {
             if (isOpen && tree) {
@@ -268,94 +300,43 @@ export const MenuComponent = forwardRef(
 
         return (
             <FloatingNode id={nodeId}>
-                <MenuCustomTrigger
-                    ref={useMergeRefs([refs.setReference, ref, forwardedRef])}
+                <TriggerElement
+                    ref={triggerRef}
+                    kind={triggerKind}
+                    triggerProps={triggerProps}
                     className={className}
-                    hideElement={!showCustomTrigger}
+                    style={style}
+                    customTrigger={customTrigger}
+                    icon={icon}
+                    label={label}
+                    subtitle={props.subtitle}
+                    dropdownIcon={dropdownIcon}
+                    showDropdownIcon={showDropdownIcon}
                     isOpen={isOpen}
                     hasFocusInside={hasFocusInside}
-                    tabIndex={tabIndex}
-                    {...getReferenceProps({
-                        style,
-                        ...props
-                    })}
-                >
-                    {customTrigger}
-                </MenuCustomTrigger>
-                <ButtonGroup className={className} style={style}>
-                    {showActionButton && (
-                        <button
-                            type="button"
-                            className={classNames(
-                                "btn mx-button action-button",
-                                { "btn-bordered": actionButtonBorder },
-                                `btn-${actionButtonStyle}`
-                            )}
-                            tabIndex={tabIndex}
-                            {...props}
-                        >
-                            {(icon || label) && (
-                                <div className="root-label">
-                                    <Icon icon={icon} />
-                                    <Caption label={label} />
-                                </div>
-                            )}
-                        </button>
-                    )}
-                    <MenuButton
-                        ref={useMergeRefs([refs.setReference, ref, forwardedRef])}
-                        className={classNames({
-                            [className || ""]: !isActionButton,
+                    menuButtonProps={{
+                        className: classNames({
+                            [className || ""]: !isSplit,
                             "btn-bordered": border,
                             [`btn-${buttonStyle}`]: !isLink
-                        })}
-                        hideElement={!showDropdownButton}
-                        isLink={isLink}
-                        isNested={isNested}
-                        isOpen={isOpen}
-                        hasFocusInside={hasFocusInside}
-                        tabIndex={!isNested ? tabIndex : parent.activeIndex === index ? 0 : -1}
-                        {...getReferenceProps({
-                            ...(!isActionButton && { style }),
-                            ...parent.getItemProps({
-                                ...(!isActionButton && props),
-                                onFocus(event) {
-                                    if (!isActionButton) props.onFocus?.(event);
-                                    setHasFocusInside(false);
-                                    parent.setHasFocusInside(true);
-                                }
-                            }),
-                            onClick(event) {
-                                if (isLink) {
-                                    // Ignore anchor href link
-                                    event.preventDefault();
-
-                                    // Allow links to execute onClick action when clicking the dropdown.
-                                    // The link's onClick event is only exposed when using hover interaction
-                                    // so the link is actionable while the menu still opens. For click
-                                    // interaction no action should run when clicking to open the menu.
-                                    if ("hover" === interaction) {
-                                        props.onClick?.(event);
-                                        tree.events.emit("click");
-                                    }
-                                }
-                            }
-                        })}
-                    >
-                        {!isActionButton && (icon || label || props.subtitle) && (
-                            <div className={classNames(isNested ? "submenu-label" : "root-label")}>
-                                <Icon className="menu-item-icon" icon={icon} />
-                                <Caption label={label} subtitle={props.subtitle} />
-                            </div>
-                        )}
-                        {showDropdownIcon && (
-                            <Fragment>
-                                <Icon className="menu-item-open" icon={dropdownIcon} />
-                                {!dropdownIcon && <span aria-hidden className="menu-item-open caret"></span>}
-                            </Fragment>
-                        )}
-                    </MenuButton>
-                </ButtonGroup>
+                        }),
+                        isLink,
+                        isNested,
+                        tabIndex: !isNested ? tabIndex : parent.activeIndex === index ? 0 : -1
+                    }}
+                    actionButtonProps={
+                        isSplit && actionButtonVisible?.value
+                            ? {
+                                  icon,
+                                  label,
+                                  buttonStyle: actionButtonStyle,
+                                  border: actionButtonBorder,
+                                  tabIndex,
+                                  ...props
+                              }
+                            : undefined
+                    }
+                />
                 <MenuContext.Provider
                     value={{
                         getItemProps,
