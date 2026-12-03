@@ -7,9 +7,8 @@ import { MenuItem } from "./MenuItem";
 import { MenuItemBoolean } from "./MenuItemBoolean";
 import { MenuItemEnum } from "./MenuItemEnum";
 import { MenuItemWidgets } from "./MenuItemWidgets";
-import { getMenuItemList } from "./getMenuItemList";
 import { keysToHideByMenuItemType } from "../util/mappings";
-import { createHierarchy } from "../util/menu-hierarchy";
+import { createHierarchy, getMenuItemList } from "../util/menu-helpers";
 import { setupActionCallback } from "../util/action-callback";
 
 /**
