@@ -11,6 +11,7 @@
     // Menu item
     --widget-actions-dropdown-menu-item-spacing-block: 0.6em;
     --widget-actions-dropdown-menu-item-spacing-inline: 1em;
+    --widget-actions-dropdown-menu-item-disabled-opacity: 0.65;
 
     // Menu divider
     --widget-actions-dropdown-menu-divider-spacing-top: calc(
@@ -118,6 +119,11 @@
 
         &.active {
             box-shadow: none;
+        }
+
+        &:disabled {
+            opacity: var(--widget-actions-dropdown-menu-item-disabled-opacity);
+            cursor: not-allowed;
         }
 
         .submenu-label {

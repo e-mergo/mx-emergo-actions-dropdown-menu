@@ -149,6 +149,7 @@ export function DropdownMenu({
                     border: item.border,
                     onClick: setupActionCallback(item.onClick),
                     closeOnClick: item.closeOnClick?.value,
+                    disabled: item.disabled?.value || undefined,
                     visible: undefined,
                     list: undefined,
                     inheritMenuClassName: undefined

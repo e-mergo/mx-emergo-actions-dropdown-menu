@@ -50,6 +50,9 @@ export const MenuItem = forwardRef(
                 {...getItemProps({
                     ...props,
                     onClick(event) {
+                        // Ignore clicks on disabled items
+                        if (disabled) return;
+
                         props.onClick?.(event);
                         if (closeOnClick) tree?.events.emit("click");
                     },
@@ -60,6 +63,7 @@ export const MenuItem = forwardRef(
                 })}
                 tabIndex={isActive ? 0 : -1}
                 disabled={disabled}
+                aria-disabled={disabled || undefined}
             >
                 <Icon className="menu-item-icon" icon={icon} />
                 <Caption label={label} subtitle={subtitle} />

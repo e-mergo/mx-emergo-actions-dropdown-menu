@@ -9,6 +9,7 @@ const actionListMenuItemKeys = [
     "actionListOnClick",
     "actionListCloseOnClick",
     "actionListVisible",
+    "actionListDisabled",
     "actionListClassName"
 ];
 
@@ -40,6 +41,7 @@ export const keysToHideByMenuItemType = {
         "onClick",
         "closeOnClick",
         "visible",
+        "disabled",
         "className"
     ],
     enumeration: [
@@ -62,7 +64,8 @@ export const keysToHideByMenuItemType = {
         "closeOnClick",
         "icon",
         "buttonStyle",
-        "border"
+        "border",
+        "disabled"
     ],
     submenu: [
         ...booleanMenuItemKeys,
@@ -71,7 +74,8 @@ export const keysToHideByMenuItemType = {
         ...widgetsItemKeys,
         "onClick",
         "closeOnClick",
-        "border"
+        "border",
+        "disabled"
     ],
     submenuEnd: [
         ...booleanMenuItemKeys,
@@ -87,6 +91,7 @@ export const keysToHideByMenuItemType = {
         "buttonStyle",
         "border",
         "visible",
+        "disabled",
         "className"
     ],
     widgets: [
@@ -98,6 +103,7 @@ export const keysToHideByMenuItemType = {
         "onClick",
         "icon",
         "buttonStyle",
-        "border"
+        "border",
+        "disabled"
     ]
 };

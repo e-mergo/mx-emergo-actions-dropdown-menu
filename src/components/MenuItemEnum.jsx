@@ -14,6 +14,7 @@ import { MenuItem } from "./MenuItem";
  * @param {Object}   options.icon                             Menu item icon attribute. See {@link https://docs.mendix.com/apidocs-mxsdk/apidocs/pluggable-widgets-client-apis/#icon-value}.
  * @param {String}   options.buttonStyle                      Menu item button style attribute.
  * @param {Boolean}  options.border                           Whether the menu item has a border.
+ * @param {Boolean}  options.disabled                         Whether the menu items are disabled.
  */
 export function MenuItemEnum({
     className,
@@ -22,7 +23,8 @@ export function MenuItemEnum({
     onClick,
     icon,
     buttonStyle,
-    border
+    border,
+    disabled
 }) {
     /**
      * Return the callback for the onClick action of the item
@@ -61,6 +63,7 @@ export function MenuItemEnum({
                 icon,
                 buttonStyle,
                 border,
+                disabled,
                 onClick: setupEnumActionCallback(item)
             }))
 

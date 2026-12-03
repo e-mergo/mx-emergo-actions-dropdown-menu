@@ -16,8 +16,8 @@ import { setupActionCallback } from "../util";
  * @param {Object}  options.icon                   Menu item icon attribute. See {@link https://docs.mendix.com/apidocs-mxsdk/apidocs/pluggable-widgets-client-apis/#icon-value}.
  * @param {String}  options.buttonStyle            Menu item button style attribute.
  * @param {Boolean} options.border                 Whether the menu item has a border.
- * @param {Boolean} options.disabled               Whether the menu item is disabled.
  * @param {Object}  options.actionListVisible      Menu item visibility handler.
+ * @param {Object}  options.actionListDisabled     Menu item disabled handler.
  */
 export function getMenuItemList({
     actionListClassName: className,
@@ -29,7 +29,8 @@ export function getMenuItemList({
     icon,
     buttonStyle,
     border,
-    actionListVisible: visible
+    actionListVisible: visible,
+    actionListDisabled: disabled
 }) {
     /**
      * Return the dynamic or static value for the data item
@@ -65,7 +66,8 @@ export function getMenuItemList({
                 border,
                 onClick: getDynamicDataItemValue(onClick, item),
                 closeOnClick: getDynamicDataItemValue(closeOnClick, item),
-                visible: getDynamicDataItemValue(visible, item)
+                visible: getDynamicDataItemValue(visible, item),
+                disabled: getDynamicDataItemValue(disabled, item)
             }))
 
             // Remove invisible items
@@ -82,6 +84,9 @@ export function getMenuItemList({
                 subtitle: item.subtitle ? item.subtitle.value : undefined,
                 onClick: setupActionCallback(item.onClick),
                 closeOnClick: item.closeOnClick ? item.closeOnClick.value : undefined,
+
+                // Disable by expression, or when the action cannot be executed
+                disabled: item.disabled?.value || (item.onClick && !item.onClick.canExecute) || undefined,
                 visible: undefined
             }))
 
