@@ -78,13 +78,13 @@ export function DropdownMenu({
                 // Prepare props
                 const props = {
                     ...item,
-                    className: item.className?.value || undefined,
-                    label: item.label?.value || undefined,
-                    subtitle: item.subtitle?.value || undefined,
+                    className: item.className?.value,
+                    label: item.label?.value,
+                    subtitle: item.subtitle?.value,
                     onClick: setupActionCallback(item.onClick),
                     closeOnClick: item.closeOnClick?.value,
-                    disabled: item.disabled?.value || undefined,
-                    dividerAlwaysShow: item.dividerAlwaysShow?.value || undefined,
+                    disabled: item.disabled?.value,
+                    dividerAlwaysShow: item.dividerAlwaysShow?.value,
                     visible: undefined,
                     list: undefined,
                     inheritMenuClassName: undefined

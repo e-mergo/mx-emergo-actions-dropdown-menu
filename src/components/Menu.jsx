@@ -88,7 +88,7 @@ export const MenuComponent = forwardRef(
         // Define state for showing/hiding the menu
         const [isOpen, setIsOpen] = useState(false);
 
-        // Define state for focussing inside the menu
+        // Define state for focusing inside the menu
         const [hasFocusInside, setHasFocusInside] = useState(false);
 
         // Define state for the active item index

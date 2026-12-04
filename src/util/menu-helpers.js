@@ -50,7 +50,7 @@ export function getMenuItemList({
     /**
      * Create menu item elements from a list of datasource objects
      *
-     * @param  {Array} list List of datsource objects
+     * @param  {Array} list List of data source objects
      * @return {Array}      Menu item elements
      */
     const createMenuItems = list =>
@@ -71,7 +71,7 @@ export function getMenuItemList({
             }))
 
             // Remove invisible items
-            .filter(item => item.visible && item.visible.value)
+            .filter(item => item.visible?.value)
 
             // Remove unauthorized actions
             .filter(item => !item.onClick || item.onClick.isAuthorized)
@@ -79,11 +79,11 @@ export function getMenuItemList({
             // Parse calculated attributes
             .map(item => ({
                 ...item,
-                className: item.className ? item.className.value : undefined,
-                label: item.label ? item.label.value : undefined,
-                subtitle: item.subtitle ? item.subtitle.value : undefined,
+                className: item.className?.value,
+                label: item.label?.value,
+                subtitle: item.subtitle?.value,
                 onClick: setupActionCallback(item.onClick),
-                closeOnClick: item.closeOnClick ? item.closeOnClick.value : undefined,
+                closeOnClick: item.closeOnClick?.value,
 
                 // Disable by expression, or when the action cannot be executed
                 disabled: item.disabled?.value || (item.onClick && !item.onClick.canExecute) || undefined,
