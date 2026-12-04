@@ -74,7 +74,7 @@ export function getMenuItemList({
             .filter(item => item.visible?.value)
 
             // Remove unauthorized actions
-            .filter(item => !item.onClick || item.onClick.isAuthorized)
+            .filter(item => !item.onClick || (item.onClick.isAuthorized && item.onClick.canExecute))
 
             // Parse calculated attributes
             .map(item => ({

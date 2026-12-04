@@ -94,13 +94,10 @@ export function DropdownMenu({
                     // List of menu items
                     case "actionList": {
                         // Prepare menu items from list
-                        const listItems = getMenuItemList(props);
+                        props.items = getMenuItemList(props);
 
-                        if (!listItems.length) {
-                            return null;
-                        }
-
-                        props.items = listItems;
+                        // Require items to show
+                        if (!props.items.length) return null;
                         break;
                     }
 
@@ -140,7 +137,7 @@ export function DropdownMenu({
                         // Setup submenu children
                         props.children = createMenuItems(item.list, props);
 
-                        // Require child items to show
+                        // Require items to show
                         if (!props.children.length) return null;
                         break;
                     }
