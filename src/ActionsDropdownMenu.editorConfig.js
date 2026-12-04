@@ -16,22 +16,22 @@ const menuItemTypeCaptions = {
 // Define structure preview colors per button style, based on the Atlas UI defaults
 const buttonStyleColors = {
     light: {
-        default: { backgroundColor: "#f5f5f5", fontColor: "#333333", borderColor: "#adadad" },
-        inverse: { backgroundColor: "#222222", fontColor: "#ffffff", borderColor: "#909090" },
-        primary: { backgroundColor: "#0595db", fontColor: "#ffffff", borderColor: "#82caed" },
-        info: { backgroundColor: "#48b0f7", fontColor: "#ffffff", borderColor: "#a3d7fb" },
-        success: { backgroundColor: "#76ca02", fontColor: "#ffffff", borderColor: "#bae480" },
-        warning: { backgroundColor: "#f99d1d", fontColor: "#ffffff", borderColor: "#fcce8e" },
-        danger: { backgroundColor: "#ea202d", fontColor: "#ffffff", borderColor: "#f48f96" }
+        default: { backgroundColor: "#f5f5f5", fontColor: "#333333" },
+        inverse: { backgroundColor: "#222222", fontColor: "#ffffff" },
+        primary: { backgroundColor: "#0595db", fontColor: "#ffffff" },
+        info: { backgroundColor: "#48b0f7", fontColor: "#ffffff" },
+        success: { backgroundColor: "#76ca02", fontColor: "#ffffff" },
+        warning: { backgroundColor: "#f99d1d", fontColor: "#ffffff" },
+        danger: { backgroundColor: "#ea202d", fontColor: "#ffffff" }
     },
     dark: {
-        default: { backgroundColor: "#646464", fontColor: "#ffffff", borderColor: "#" },
-        inverse: { backgroundColor: "#dedede", fontColor: "#252525", borderColor: "#" },
-        primary: { backgroundColor: "#3a65e5", fontColor: "#ffffff", borderColor: "#" },
-        info: { backgroundColor: "#579bf9", fontColor: "#ffffff", borderColor: "#" },
-        success: { backgroundColor: "#5bdb5b", fontColor: "#ffffff", borderColor: "#" },
-        warning: { backgroundColor: "#f69558", fontColor: "#ffffff", borderColor: "#" },
-        danger: { backgroundColor: "#f25c5c", fontColor: "#ffffff", borderColor: "#" }
+        default: { backgroundColor: "#646464", fontColor: "#ffffff" },
+        inverse: { backgroundColor: "#dedede", fontColor: "#252525" },
+        primary: { backgroundColor: "#3a65e5", fontColor: "#ffffff" },
+        info: { backgroundColor: "#579bf9", fontColor: "#ffffff" },
+        success: { backgroundColor: "#5bdb5b", fontColor: "#ffffff" },
+        warning: { backgroundColor: "#f69558", fontColor: "#ffffff" },
+        danger: { backgroundColor: "#f25c5c", fontColor: "#ffffff" }
     }
 };
 
