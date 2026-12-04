@@ -35,9 +35,12 @@ export const MenuItem = forwardRef(
         // Define whether this is the active item
         const isActive = index === activeIndex;
 
+        // Single merged ref for the list item and the external ref
+        const itemRef = useMergeRefs([ref, forwardedRef]);
+
         return (
             <button
-                ref={useMergeRefs([ref, forwardedRef])}
+                ref={itemRef}
                 type="button"
                 role="menuitem"
                 className={classNames(
