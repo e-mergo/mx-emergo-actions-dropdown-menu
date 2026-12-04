@@ -20,9 +20,26 @@ import { MenuContext } from "./MenuContext";
  * @param {Boolean} options.border       Whether the menu item has a border.
  * @param {Boolean} options.disabled     Whether the menu item is disabled.
  * @param {Boolean} options.closeOnClick Whether the menu closes on clicking the menu item.
+ * @param {String}  options.role         Optional. Menu item role, `menuitemcheckbox` or `menuitemradio`. Defaults to `menuitem`.
+ * @param {Boolean} options.checked      Optional. Whether a checkbox or radio menu item is checked.
  */
 export const MenuItem = forwardRef(
-    ({ className, label, subtitle, icon, buttonStyle, border, disabled, closeOnClick, ...props }, forwardedRef) => {
+    (
+        {
+            className,
+            label,
+            subtitle,
+            icon,
+            buttonStyle,
+            border,
+            disabled,
+            closeOnClick,
+            role = "menuitem",
+            checked,
+            ...props
+        },
+        forwardedRef
+    ) => {
         // Using the menu context
         const { getItemProps, activeIndex, setHasFocusInside } = useContext(MenuContext);
 
@@ -38,11 +55,14 @@ export const MenuItem = forwardRef(
         // Single merged ref for the list item and the external ref
         const itemRef = useMergeRefs([ref, forwardedRef]);
 
+        // Only checkbox and radio menu items have a checked state
+        const ariaChecked = "menuitem" !== role ? !!checked : undefined;
+
         return (
             <button
                 ref={itemRef}
                 type="button"
-                role="menuitem"
+                role={role}
                 className={classNames(
                     "btn mx-button",
                     className,
@@ -66,6 +86,7 @@ export const MenuItem = forwardRef(
                 })}
                 tabIndex={isActive ? 0 : -1}
                 disabled={disabled}
+                aria-checked={ariaChecked}
                 aria-disabled={disabled || undefined}
             >
                 <Icon className="menu-item-icon" icon={icon} />

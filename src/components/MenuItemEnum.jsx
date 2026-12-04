@@ -24,7 +24,7 @@ export function MenuItemEnum({
      * Return the callback for the onClick action of the item
      *
      * @param  {String}   enumKey Enum key
-     * @return {Function}      Action callback
+     * @return {Function}         Action callback
      */
     const setupEnumActionCallback = enumKey => () => {
         // Set the enum value
@@ -52,6 +52,8 @@ export function MenuItemEnum({
                 }),
                 label: attr.formatter.format(enumKey),
                 ...props,
+                role: "menuitemradio",
+                checked: attr.value === enumKey,
                 onClick: setupEnumActionCallback(enumKey)
             }))
 

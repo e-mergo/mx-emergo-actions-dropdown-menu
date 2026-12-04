@@ -30,10 +30,12 @@ export function MenuItemBoolean({ className, booleanAttribute: attr, onClick, ..
     return (
         <MenuItem
             className={classNames(className, {
-                "boolean-item-active": attr.value,
+                "boolean-item-active": !!attr.value,
                 "boolean-item-inactive": !attr.value
             })}
             onClick={setupBooleanActionCallback()}
+            role="menuitemcheckbox"
+            checked={!!attr.value}
             {...props}
         />
     );
