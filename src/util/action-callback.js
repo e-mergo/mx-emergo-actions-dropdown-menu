@@ -1,8 +1,10 @@
 /**
  * Setup callback for an action
  *
+ * @since 1.0.0
+ *
  * @param  {Object}   action Mendix action object
- * @return {Function}        Action callback
+ * @return {Function}        Action callback, or null when there is no action
  */
 export const setupActionCallback = action => {
     if (!action) {
@@ -10,7 +12,7 @@ export const setupActionCallback = action => {
     }
 
     return () => {
-        if (action && action.isAuthorized && action.canExecute && !action.isExecuting) {
+        if (action.isAuthorized && action.canExecute && !action.isExecuting) {
             action.execute();
         }
     };
