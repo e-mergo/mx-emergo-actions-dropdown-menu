@@ -95,6 +95,88 @@ export function getProperties(values, defaultProperties, target) {
 }
 
 /**
+ * Return the configuration problems to show in Studio Pro
+ *
+ * Required properties are already checked by Studio Pro. This reports menu
+ * structures that are valid but do not render as intended.
+ *
+ * @since 1.13.0
+ *
+ * @param  {Object} values Widget property values.
+ * @return {Array}  Problems
+ */
+export function check(values) {
+    const problems = [];
+
+    // Holds the open submenus, the innermost being last
+    const submenus = [];
+
+    /**
+     * Add a warning for a property of a menu item
+     *
+     * @param  {Number} index    Index of the menu item.
+     * @param  {String} property Property key of the menu item.
+     * @param  {String} message  Warning message.
+     * @return {Void}
+     */
+    const warn = (index, property, message) => {
+        // Nested property paths use a 1-based index
+        problems.push({ property: `items/${index + 1}/${property}`, severity: "warning", message });
+    };
+
+    values.items.forEach((item, index) => {
+        // Count the item as content of the open submenu
+        if (submenus.length && "submenuEnd" !== item.itemType) {
+            submenus[submenus.length - 1].itemCount++;
+        }
+
+        switch (item.itemType) {
+            case "submenu":
+                submenus.push({ index, itemCount: 0 });
+                break;
+
+            case "submenuEnd": {
+                const submenu = submenus.pop();
+
+                if (!submenu) {
+                    warn(index, "itemType", "This Submenu end has no Submenu to end and is ignored.");
+                } else if (!submenu.itemCount) {
+                    warn(submenu.index, "itemType", "This Submenu has no menu items and is not shown.");
+                }
+                break;
+            }
+
+            // Other items do not change the submenu structure
+            default:
+                break;
+        }
+
+        // Require a caption or an icon for items that render as a button
+        if (["action", "boolean", "submenu"].includes(item.itemType) && !item.label && !item.icon) {
+            warn(index, "label", `This ${menuItemTypeCaptions[item.itemType]} menu item has no caption or icon.`);
+        }
+        if ("actionList" === item.itemType && !item.actionListLabel && !item.icon) {
+            warn(index, "actionListLabel", "This Data source menu item has no caption or icon.");
+        }
+    });
+
+    // Submenus that are not explicitly ended close at the end of the list
+    submenus.forEach(submenu => {
+        warn(
+            submenu.index,
+            "itemType",
+            "This Submenu is not ended with a Submenu end item, so all menu items after it are part of this submenu."
+        );
+
+        if (!submenu.itemCount) {
+            warn(submenu.index, "itemType", "This Submenu has no menu items and is not shown.");
+        }
+    });
+
+    return problems;
+}
+
+/**
  * Return the widget appearance definition
  *
  * Shows the menu trigger and the list of menu items in structure mode.
