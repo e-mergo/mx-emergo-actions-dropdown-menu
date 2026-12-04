@@ -137,7 +137,8 @@ export const MenuComponent = forwardRef(
         const showDropdownIcon = isNested || "icon" !== hideDropdownWhenEmpty || !!children.length;
 
         // Check whether the UI is in RTL
-        const isRtl = "rtl" === window.mx.session.sessionData.uiconfig.direction; // Mx global
+        // The Mx global is not available in the Studio Pro preview
+        const isRtl = "rtl" === window.mx?.session?.sessionData?.uiconfig?.direction;
 
         // Configuration of Floating UI
         const {
