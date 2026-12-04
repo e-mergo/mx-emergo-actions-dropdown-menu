@@ -12,20 +12,13 @@ import { getEnumerationOptions } from "../util/menu-helpers";
  * @param {Object}   options.enumerationAttribute             Enumeration attribute.
  * @param {Boolean}  options.enumerationAttributeHideSelected Whether to hide the selected enumeration item.
  * @param {Function} options.onClick                          Menu item onClick handler.
- * @param {Object}   options.icon                             Menu item icon attribute. See {@link https://docs.mendix.com/apidocs-mxsdk/apidocs/pluggable-widgets-client-apis/#icon-value}.
- * @param {String}   options.buttonStyle                      Menu item button style attribute.
- * @param {Boolean}  options.border                           Whether the menu item has a border.
- * @param {Boolean}  options.disabled                         Whether the menu items are disabled.
  */
 export function MenuItemEnum({
     className,
     enumerationAttribute: attr,
     enumerationAttributeHideSelected: hideSelected,
     onClick,
-    icon,
-    buttonStyle,
-    border,
-    disabled
+    ...props
 }) {
     /**
      * Return the callback for the onClick action of the item
@@ -58,16 +51,12 @@ export function MenuItemEnum({
                     "enum-item-selected": attr.value === enumKey
                 }),
                 label: attr.formatter.format(enumKey),
-                icon,
-                buttonStyle,
-                border,
-                disabled,
+                ...props,
                 onClick: setupEnumActionCallback(enumKey)
             }))
 
             // Setup elements
-            // Explicit key attribution to satisfy linter react/jsx-key
-            .map(({ key, ...props }) => <MenuItem key={key} {...props} />);
+            .map(({ key, ...itemProps }) => <MenuItem key={key} {...itemProps} />);
 
     return <Fragment>{createMenuItems(getEnumerationOptions(attr, hideSelected))}</Fragment>;
 }
