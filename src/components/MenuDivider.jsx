@@ -11,7 +11,7 @@ import classNames from "classnames";
  */
 export function MenuDivider({ className, label, ...props }) {
     return (
-        <div className={classNames(className, "menu-item menu-divider")} {...props}>
+        <div className={classNames(className, "menu-item menu-divider")} role="separator" {...props}>
             {label}
         </div>
     );
