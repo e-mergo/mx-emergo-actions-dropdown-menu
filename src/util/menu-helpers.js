@@ -139,3 +139,56 @@ export function createHierarchy(items) {
 
     return root.list;
 }
+
+/**
+ * Remove dividers that do not separate menu items
+ *
+ * Removes a leading divider without a label, a divider that is directly followed by
+ * another divider, and a trailing divider. Of subsequent dividers only the last one
+ * is kept. Each divider is compared with the items that are kept, so removing one
+ * divider cannot leave another one in place.
+ *
+ * Dividers with `dividerAlwaysShow` are never removed. A divider that directly
+ * follows such a divider is removed instead, unless it is always shown as well.
+ *
+ * @since 1.13.0
+ *
+ * @param  {Array} items List of menu item props, with a string `label`.
+ * @return {Array}       Menu item props without redundant dividers
+ */
+export function removeRedundantDividers(items) {
+    const result = [];
+
+    items.forEach(item => {
+        if ("divider" === item.itemType) {
+            const previous = result[result.length - 1];
+
+            if (previous && "divider" === previous.itemType) {
+                // Subsequent divider after a divider that is always shown
+                if (previous.dividerAlwaysShow && !item.dividerAlwaysShow) {
+                    return;
+                }
+
+                // Subsequent divider replaces the divider before it
+                if (!previous.dividerAlwaysShow) {
+                    result.pop();
+                }
+            }
+
+            // Leading divider without label
+            if (!result.length && !item.label && !item.dividerAlwaysShow) {
+                return;
+            }
+        }
+
+        result.push(item);
+    });
+
+    // Trailing divider. Subsequent dividers are already removed, so there is at most one to remove.
+    const last = result[result.length - 1];
+    if (last && "divider" === last.itemType && !last.dividerAlwaysShow) {
+        result.pop();
+    }
+
+    return result;
+}

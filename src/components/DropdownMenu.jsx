@@ -8,7 +8,7 @@ import { MenuItemBoolean } from "./MenuItemBoolean";
 import { MenuItemEnum } from "./MenuItemEnum";
 import { MenuItemWidgets } from "./MenuItemWidgets";
 import { keysToHideByMenuItemType } from "../util/mappings";
-import { createHierarchy, getMenuItemList } from "../util/menu-helpers";
+import { createHierarchy, getMenuItemList, removeRedundantDividers } from "../util/menu-helpers";
 import { setupActionCallback } from "../util/action-callback";
 
 /**
@@ -65,8 +65,8 @@ export function DropdownMenu({
      * @param  {Array} list List of items in hierarchy to parse
      * @return {Array}      Menu item elements
      */
-    const createMenuItems = (list, parent = {}) =>
-        list
+    const createMenuItems = (list, parent = {}) => {
+        const menuItems = list
             // Remove invisible items
             .filter(item => item.visible?.value)
 
@@ -87,6 +87,7 @@ export function DropdownMenu({
                     onClick: setupActionCallback(item.onClick),
                     closeOnClick: item.closeOnClick?.value,
                     disabled: item.disabled?.value || undefined,
+                    dividerAlwaysShow: item.dividerAlwaysShow?.value || undefined,
                     visible: undefined,
                     list: undefined,
                     inheritMenuClassName: undefined
@@ -157,62 +158,53 @@ export function DropdownMenu({
             .map(props => _.omitBy(props, _.isNil))
 
             // Remove unintended attributes by itemType
-            .map(props => _.omit(props, keysToHideByMenuItemType[props.itemType]))
+            .map(props => _.omit(props, keysToHideByMenuItemType[props.itemType]));
 
-            // Remove certain dividers
-            .filter((props, index, arr) => {
-                if ("divider" === props.itemType) {
-                    // Leading divider without label
-                    if (0 === index && !props.label?.value) return false;
-                    // Trailing divider
-                    if (arr.length - 1 === index) return false;
-                    // Subsequent divider
-                    if (0 !== index && "divider" === arr[index - 1].itemType) return false;
-                }
+        return (
+            removeRedundantDividers(menuItems)
+                // Setup elements
+                // Separate the item type and the stable key from the component props
+                .map(({ itemType, key, ...props }) => {
+                    switch (itemType) {
+                        // List of menu items
+                        case "actionList": {
+                            return (
+                                <Fragment key={key}>
+                                    {props.items.map(({ key: itemKey, ...itemProps }) => (
+                                        <MenuItem key={itemKey} {...itemProps} />
+                                    ))}
+                                </Fragment>
+                            );
+                        }
 
-                return true;
-            })
+                        // Add boolean menu item
+                        case "boolean":
+                            return <MenuItemBoolean key={key} {...props} />;
 
-            // Setup elements
-            // Separate the item type and the stable key from the component props
-            .map(({ itemType, key, ...props }) => {
-                switch (itemType) {
-                    // List of menu items
-                    case "actionList": {
-                        return (
-                            <Fragment key={key}>
-                                {props.items.map(({ key: itemKey, ...itemProps }) => (
-                                    <MenuItem key={itemKey} {...itemProps} />
-                                ))}
-                            </Fragment>
-                        );
+                        // Add divider item
+                        case "divider":
+                            // Only used for removing redundant dividers, not a DOM attribute
+                            return <MenuDivider key={key} {..._.omit(props, "dividerAlwaysShow")} />;
+
+                        // Add menu items from enumeration
+                        case "enumeration":
+                            return <MenuItemEnum key={key} {...props} />;
+
+                        // Add submenu
+                        case "submenu":
+                            return <Menu key={key} {...props} />;
+
+                        // Add widgets item
+                        case "widgets":
+                            return <MenuItemWidgets key={key} {...props} />;
+
+                        // Add generic menu item
+                        default:
+                            return <MenuItem key={key} {...props} />;
                     }
-
-                    // Add boolean menu item
-                    case "boolean":
-                        return <MenuItemBoolean key={key} {...props} />;
-
-                    // Add divider item
-                    case "divider":
-                        return <MenuDivider key={key} {...props} />;
-
-                    // Add menu items from enumeration
-                    case "enumeration":
-                        return <MenuItemEnum key={key} {...props} />;
-
-                    // Add submenu
-                    case "submenu":
-                        return <Menu key={key} {...props} />;
-
-                    // Add widgets item
-                    case "widgets":
-                        return <MenuItemWidgets key={key} {...props} />;
-
-                    // Add generic menu item
-                    default:
-                        return <MenuItem key={key} {...props} />;
-                }
-            });
+                })
+        );
+    };
 
     return (
         <Menu

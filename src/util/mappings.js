@@ -19,6 +19,9 @@ const enumerationMenuItemKeys = ["enumerationAttribute", "enumerationAttributeHi
 // Define submenu specific properties for menu items
 const submenuItemKeys = ["submenuClassName", "inheritMenuClassName"];
 
+// Define divider specific properties for menu items
+const dividerItemKeys = ["dividerAlwaysShow"];
+
 // Define widgets specific properties for menu items
 const widgetsItemKeys = ["itemContent"];
 
@@ -29,13 +32,15 @@ export const keysToHideByMenuItemType = {
         ...actionListMenuItemKeys,
         ...enumerationMenuItemKeys,
         ...submenuItemKeys,
-        ...widgetsItemKeys
+        ...widgetsItemKeys,
+        ...dividerItemKeys
     ],
     actionList: [
         ...booleanMenuItemKeys,
         ...enumerationMenuItemKeys,
         ...submenuItemKeys,
         ...widgetsItemKeys,
+        ...dividerItemKeys,
         "label",
         "subtitle",
         "onClick",
@@ -49,10 +54,17 @@ export const keysToHideByMenuItemType = {
         ...actionListMenuItemKeys,
         ...submenuItemKeys,
         ...widgetsItemKeys,
+        ...dividerItemKeys,
         "label",
         "subtitle"
     ],
-    boolean: [...actionListMenuItemKeys, ...enumerationMenuItemKeys, ...submenuItemKeys, ...widgetsItemKeys],
+    boolean: [
+        ...actionListMenuItemKeys,
+        ...enumerationMenuItemKeys,
+        ...submenuItemKeys,
+        ...widgetsItemKeys,
+        ...dividerItemKeys
+    ],
     divider: [
         ...booleanMenuItemKeys,
         ...actionListMenuItemKeys,
@@ -72,6 +84,7 @@ export const keysToHideByMenuItemType = {
         ...actionListMenuItemKeys,
         ...enumerationMenuItemKeys,
         ...widgetsItemKeys,
+        ...dividerItemKeys,
         "onClick",
         "closeOnClick",
         "border",
@@ -83,6 +96,7 @@ export const keysToHideByMenuItemType = {
         ...enumerationMenuItemKeys,
         ...submenuItemKeys,
         ...widgetsItemKeys,
+        ...dividerItemKeys,
         "label",
         "subtitle",
         "onClick",
@@ -99,6 +113,7 @@ export const keysToHideByMenuItemType = {
         ...actionListMenuItemKeys,
         ...enumerationMenuItemKeys,
         ...submenuItemKeys,
+        ...dividerItemKeys,
         "subtitle",
         "onClick",
         "icon",

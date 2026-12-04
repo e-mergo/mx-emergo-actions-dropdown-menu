@@ -266,6 +266,12 @@ Start a submenu of actions with a menu item of type 'Submenu' and end a submenu 
                                 <description />
                                 <returnType type="Boolean" />
                             </property>
+                            <property key="dividerAlwaysShow" type="expression" defaultValue="false" required="false">
+                                <caption>Always show</caption>
+                                <description
+                                >Dividers are removed automatically when they are the first item without a caption, the last item, or followed by another divider. When evaluated to true, this divider is always shown when it is visible.</description>
+                                <returnType type="Boolean" />
+                            </property>
                         </propertyGroup>
                         <propertyGroup caption="Editability">
                             <property key="disabled" type="expression" defaultValue="false" required="false">
