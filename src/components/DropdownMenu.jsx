@@ -8,7 +8,7 @@ import { MenuItemBoolean } from "./MenuItemBoolean";
 import { MenuItemEnum } from "./MenuItemEnum";
 import { MenuItemWidgets } from "./MenuItemWidgets";
 import { keysToHideByMenuItemType } from "../util/mappings";
-import { createHierarchy, getMenuItemList, removeRedundantDividers } from "../util/menu-helpers";
+import { createHierarchy, getEnumerationOptions, getMenuItemList, removeRedundantDividers } from "../util/menu-helpers";
 import { setupActionCallback } from "../util/action-callback";
 
 /**
@@ -118,10 +118,19 @@ export function DropdownMenu({
                         break;
 
                     // Menu items from enumeration
-                    case "enumeration":
+                    case "enumeration": {
                         // Perhaps do not render component
                         if (props.enumerationAttribute.readOnly) return null;
+
+                        // Require options to show
+                        const options = getEnumerationOptions(
+                            props.enumerationAttribute,
+                            props.enumerationAttributeHideSelected
+                        );
+
+                        if (!options.length) return null;
                         break;
+                    }
 
                     // Submenu, require visible items
                     case "submenu": {
@@ -131,11 +140,11 @@ export function DropdownMenu({
                             props.menuClassName = parent.menuClassName;
                         }
 
-                        const children = createMenuItems(item.list, props);
+                        // Setup submenu children
+                        props.children = createMenuItems(item.list, props);
 
-                        if (!children.length) return null;
-
-                        props.children = children;
+                        // Require child items to show
+                        if (!props.children.length) return null;
                         break;
                     }
 

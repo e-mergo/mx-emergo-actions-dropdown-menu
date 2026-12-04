@@ -100,6 +100,19 @@ export function getMenuItemList({
 }
 
 /**
+ * Return the enumeration keys to show as menu items
+ *
+ * @since 1.13.0
+ *
+ * @param  {Object}  attr         Enumeration attribute.
+ * @param  {Boolean} hideSelected Whether to hide the selected enumeration key.
+ * @return {Array}                Enumeration keys
+ */
+export function getEnumerationOptions(attr, hideSelected) {
+    return (attr.universe || []).filter(enumKey => !hideSelected || attr.value !== enumKey);
+}
+
+/**
  * Create a list of menu items in hierarchy from a flat list
  *
  * Items following a submenu item are nested in that submenu until a matching

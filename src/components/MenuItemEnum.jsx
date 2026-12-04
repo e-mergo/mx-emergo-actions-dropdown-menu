@@ -1,6 +1,7 @@
 import { createElement, Fragment } from "react";
 import classNames from "classnames";
 import { MenuItem } from "./MenuItem";
+import { getEnumerationOptions } from "../util/menu-helpers";
 
 /**
  * MenuItemEnum element
@@ -29,12 +30,12 @@ export function MenuItemEnum({
     /**
      * Return the callback for the onClick action of the item
      *
-     * @param  {String}   item Enum key
+     * @param  {String}   enumKey Enum key
      * @return {Function}      Action callback
      */
-    const setupEnumActionCallback = item => () => {
+    const setupEnumActionCallback = enumKey => () => {
         // Set the enum value
-        attr.setValue(item);
+        attr.setValue(enumKey);
 
         // Execute action handler
         if ("function" === typeof onClick) {
@@ -45,38 +46,28 @@ export function MenuItemEnum({
     /**
      * Create menu item elements from a list of enumeration keys
      *
-     * @param  {Array} list List of enumeration keys
+     * @param  {Array} list List of enumeration keys to show
      * @return {Array}      Menu item elements
      */
     const createMenuItems = list =>
         list
-            // Filter list of items
-            .filter(item => !hideSelected || attr.value !== item)
-
             // Setup item properties with calculated attributes
-            .map(item => ({
-                key: item,
-                className: classNames(className, "enum-item__".concat(item), {
-                    "enum-item-selected": attr.value === item
+            .map(enumKey => ({
+                key: enumKey,
+                className: classNames(className, "enum-item__".concat(enumKey), {
+                    "enum-item-selected": attr.value === enumKey
                 }),
-                label: attr.formatter.format(item),
+                label: attr.formatter.format(enumKey),
                 icon,
                 buttonStyle,
                 border,
                 disabled,
-                onClick: setupEnumActionCallback(item)
+                onClick: setupEnumActionCallback(enumKey)
             }))
 
             // Setup elements
             // Explicit key attribution to satisfy linter react/jsx-key
-            .map(props => {
-                const key = props.key;
+            .map(({ key, ...props }) => <MenuItem key={key} {...props} />);
 
-                // Remove unintended attributes
-                delete props.key;
-
-                return <MenuItem key={key} {...props} />;
-            });
-
-    return <Fragment>{createMenuItems(attr.universe)}</Fragment>;
+    return <Fragment>{createMenuItems(getEnumerationOptions(attr, hideSelected))}</Fragment>;
 }
