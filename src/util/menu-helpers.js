@@ -1,6 +1,6 @@
 import * as _ from "lodash-es";
 import { keysToHideByMenuItemType } from "./mappings";
-import { setupActionCallback } from "./action-callback";
+import { isActionUnavailable, setupActionCallback } from "./action-callback";
 
 /**
  * Return the MenuItemList items
@@ -74,7 +74,7 @@ export function getMenuItemList({
             .filter(item => item.visible?.value)
 
             // Remove unauthorized actions
-            .filter(item => !item.onClick || (item.onClick.isAuthorized && item.onClick.canExecute))
+            .filter(item => !item.onClick || item.onClick.isAuthorized)
 
             // Parse calculated attributes
             .map(item => ({
@@ -85,8 +85,8 @@ export function getMenuItemList({
                 onClick: setupActionCallback(item.onClick),
                 closeOnClick: item.closeOnClick?.value,
 
-                // Disable by expression, or when the action cannot be executed
-                disabled: item.disabled?.value || (item.onClick && !item.onClick.canExecute) || undefined,
+                // Disable by expression, or when the action cannot be executed or is executing
+                disabled: item.disabled?.value || isActionUnavailable(item.onClick) || undefined,
                 visible: undefined
             }))
 

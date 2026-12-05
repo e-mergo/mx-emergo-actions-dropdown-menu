@@ -9,7 +9,7 @@ import { MenuItemEnum } from "./MenuItemEnum";
 import { MenuItemWidgets } from "./MenuItemWidgets";
 import { keysToHideByMenuItemType } from "../util/mappings";
 import { createHierarchy, getEnumerationOptions, getMenuItemList, removeRedundantDividers } from "../util/menu-helpers";
-import { setupActionCallback } from "../util/action-callback";
+import { isActionUnavailable, setupActionCallback } from "../util/action-callback";
 
 /**
  * DropdownMenu element
@@ -71,7 +71,7 @@ export function DropdownMenu({
             .filter(item => item.visible?.value)
 
             // Remove unauthorized actions
-            .filter(item => !item.onClick || (item.onClick.isAuthorized && item.onClick.canExecute))
+            .filter(item => !item.onClick || item.onClick.isAuthorized)
 
             // Setup elements
             .map(item => {
@@ -83,7 +83,8 @@ export function DropdownMenu({
                     subtitle: item.subtitle?.value,
                     onClick: setupActionCallback(item.onClick),
                     closeOnClick: item.closeOnClick?.value,
-                    disabled: item.disabled?.value,
+                    // Disable by expression, or when the action cannot be executed or is executing
+                    disabled: item.disabled?.value || isActionUnavailable(item.onClick) || undefined,
                     dividerAlwaysShow: item.dividerAlwaysShow?.value,
                     visible: undefined,
                     list: undefined,

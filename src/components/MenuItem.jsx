@@ -58,6 +58,8 @@ export const MenuItem = forwardRef(
         // Only checkbox and radio menu items have a checked state
         const ariaChecked = "menuitem" !== role ? !!checked : undefined;
 
+        // Disabled items use aria-disabled instead of the disabled attribute, so they keep
+        // focus when they become disabled, like while their action is executing.
         return (
             <button
                 ref={itemRef}
@@ -68,6 +70,8 @@ export const MenuItem = forwardRef(
                     className,
                     { "btn-bordered": border },
                     `btn-${buttonStyle}`,
+                    // Button class for disabled styling without the disabled attribute
+                    { disabled },
                     "menu-item"
                 )}
                 {...getItemProps({
@@ -85,7 +89,6 @@ export const MenuItem = forwardRef(
                     }
                 })}
                 tabIndex={isActive ? 0 : -1}
-                disabled={disabled}
                 aria-checked={ariaChecked}
                 aria-disabled={disabled || undefined}
             >

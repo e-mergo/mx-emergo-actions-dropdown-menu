@@ -277,7 +277,7 @@ Start a submenu of actions with a menu item of type 'Submenu' and end a submenu 
                             <property key="disabled" type="expression" defaultValue="false" required="false">
                                 <caption>Disabled</caption>
                                 <description
-                                >When evaluated to true, the menu item is shown but cannot be clicked.</description>
+                                >When evaluated to true, the menu item is shown but cannot be clicked. Items whose on click action cannot be executed or is executing are always disabled.</description>
                                 <returnType type="Boolean" />
                             </property>
                             <property
@@ -289,7 +289,7 @@ Start a submenu of actions with a menu item of type 'Submenu' and end a submenu 
                             >
                                 <caption>Disabled</caption>
                                 <description
-                                >When evaluated to true, the menu item is shown but cannot be clicked. Items whose on click action cannot be executed are always disabled.</description>
+                                >When evaluated to true, the menu item is shown but cannot be clicked. Items whose on click action cannot be executed or is executing are always disabled.</description>
                                 <returnType type="Boolean" />
                             </property>
                         </propertyGroup>

@@ -17,3 +17,15 @@ export const setupActionCallback = action => {
         }
     };
 };
+
+/**
+ * Return whether an action is temporarily unavailable
+ *
+ * An action is unavailable when it cannot be executed or when it is already executing.
+ *
+ * @since 1.13.0
+ *
+ * @param  {Object}  action Mendix action object, or undefined when there is no action
+ * @return {Boolean}        Whether the action is unavailable
+ */
+export const isActionUnavailable = action => !!action && (!action.canExecute || action.isExecuting);

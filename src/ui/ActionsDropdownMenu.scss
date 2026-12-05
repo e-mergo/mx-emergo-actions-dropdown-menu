@@ -121,7 +121,8 @@
             box-shadow: none;
         }
 
-        &:disabled {
+        &:disabled,
+        &[aria-disabled="true"] {
             opacity: var(--widget-actions-dropdown-menu-item-disabled-opacity);
             cursor: not-allowed;
         }
