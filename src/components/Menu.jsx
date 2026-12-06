@@ -1,4 +1,4 @@
-import { createElement, forwardRef, useContext, useRef, useState, useEffect } from "react";
+import { createElement, forwardRef, useContext, useRef, useState, useEffect, useMemo } from "react";
 import {
     FloatingFocusManager,
     FloatingList,
@@ -261,6 +261,18 @@ export const MenuComponent = forwardRef(
                       }
                   });
 
+        // Context for the menu items. Memoized so the items only re-render when its values change.
+        const menuContext = useMemo(
+            () => ({
+                getItemProps,
+                activeIndex,
+                setActiveIndex,
+                setHasFocusInside,
+                isOpen
+            }),
+            [getItemProps, activeIndex, isOpen]
+        );
+
         // Trigger 'menuopen' event when the menu is opened
         useEffect(() => {
             if (isOpen && tree) {
@@ -345,15 +357,7 @@ export const MenuComponent = forwardRef(
                             : undefined
                     }
                 />
-                <MenuContext.Provider
-                    value={{
-                        getItemProps,
-                        activeIndex,
-                        setActiveIndex,
-                        setHasFocusInside,
-                        isOpen
-                    }}
-                >
+                <MenuContext.Provider value={menuContext}>
                     <FloatingList elementsRef={elementsRef} labelsRef={labelsRef}>
                         {isOpen && (
                             <FloatingPortal>
