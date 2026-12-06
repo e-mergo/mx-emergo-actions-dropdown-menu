@@ -31,9 +31,7 @@ export function MenuItemEnum({
         attr.setValue(enumKey);
 
         // Execute action handler
-        if ("function" === typeof onClick) {
-            onClick();
-        }
+        onClick?.();
     };
 
     /**

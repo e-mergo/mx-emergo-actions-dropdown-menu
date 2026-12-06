@@ -13,18 +13,16 @@ import { MenuItem } from "./MenuItem";
  */
 export function MenuItemBoolean({ className, booleanAttribute: attr, onClick, ...props }) {
     /**
-     * Return the callback for the onClick action
+     * Toggle the boolean value and execute the onClick action
      *
-     * @return {Function} Action callback
+     * @return {Void}
      */
-    const setupBooleanActionCallback = () => () => {
+    const onToggle = () => {
         // Toggle the boolean value
         attr.setValue(!attr.value);
 
         // Execute action handler
-        if ("function" === typeof onClick) {
-            onClick();
-        }
+        onClick?.();
     };
 
     return (
@@ -33,7 +31,7 @@ export function MenuItemBoolean({ className, booleanAttribute: attr, onClick, ..
                 "boolean-item-active": !!attr.value,
                 "boolean-item-inactive": !attr.value
             })}
-            onClick={setupBooleanActionCallback()}
+            onClick={onToggle}
             role="menuitemcheckbox"
             checked={!!attr.value}
             {...props}
