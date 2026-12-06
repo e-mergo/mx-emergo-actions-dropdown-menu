@@ -1,6 +1,6 @@
 import { hidePropertiesIn, hideNestedPropertiesIn } from "@mendix/pluggable-widgets-tools";
 import { keysToHideByMenuItemType } from "./util/mappings";
-import { getTriggerKind, TriggerKind } from "./util/trigger-kind";
+import { getTriggerKind, isSplitKind, TriggerKind } from "./util/trigger-kind";
 
 // Define captions of menu item types, matching the type names in Studio Pro
 const menuItemTypeCaptions = {
@@ -213,7 +213,9 @@ function getTriggerPreview(values, isDarkMode, linkColor) {
         renderMode: values.renderMode,
         hasOnClick: !!values.onClick,
         hasItems: true,
-        hideDropdownWhenEmpty: "no"
+        hideDropdownWhenEmpty: "no",
+        // Expressions cannot be evaluated, so only hide the action button when it is never visible
+        actionButtonVisible: "false" !== values.actionButtonVisible?.trim()
     });
 
     // Drop zone for custom trigger widgets. DropZone has no borders property, so the border comes from a container.
@@ -231,17 +233,26 @@ function getTriggerPreview(values, isDarkMode, linkColor) {
         return { type: "Text", content: `${caption} \u25BE`, fontColor: linkColor };
     }
 
-    // Separate action button and dropdown button for split triggers
+    // Single menu button
+    if (!isSplitKind(kind)) {
+        return {
+            type: "RowLayout",
+            columnSize: "grow",
+            children: [getButtonPreview(`${caption} \u25BE`, values.buttonStyle, isDarkMode)]
+        };
+    }
+
+    // Separate action button and dropdown button for split triggers, either of which may be hidden
     return {
         type: "RowLayout",
         columnSize: "grow",
-        children:
-            TriggerKind.SPLIT === kind
-                ? [
-                      getButtonPreview(caption, values.actionButtonStyle, isDarkMode),
-                      { ...getButtonPreview("\u25BE", values.buttonStyle, isDarkMode), grow: 0 }
-                  ]
-                : [getButtonPreview(`${caption} \u25BE`, values.buttonStyle, isDarkMode)]
+        children: [
+            TriggerKind.SPLIT_MENU_ONLY !== kind && getButtonPreview(caption, values.actionButtonStyle, isDarkMode),
+            TriggerKind.SPLIT_ACTION_ONLY !== kind && {
+                ...getButtonPreview("\u25BE", values.buttonStyle, isDarkMode),
+                grow: 0
+            }
+        ].filter(Boolean)
     };
 }
 

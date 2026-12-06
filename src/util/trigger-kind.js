@@ -20,8 +20,25 @@ export const TriggerKind = Object.freeze({
     BUTTON: "button",
 
     // Root menu rendered as an action button combined with a dropdown button
-    SPLIT: "split"
+    SPLIT: "split",
+
+    // Root menu with an action, rendered as only the action button
+    SPLIT_ACTION_ONLY: "split-action-only",
+
+    // Root menu with an action, rendered as only the dropdown button
+    SPLIT_MENU_ONLY: "split-menu-only"
 });
+
+/**
+ * Return whether a trigger kind is one of the split kinds
+ *
+ * @since 1.13.0
+ *
+ * @param  {String}  kind Trigger kind. One of the values of {@link TriggerKind}.
+ * @return {Boolean}      Whether the trigger kind is a split kind
+ */
+export const isSplitKind = kind =>
+    TriggerKind.SPLIT === kind || TriggerKind.SPLIT_ACTION_ONLY === kind || TriggerKind.SPLIT_MENU_ONLY === kind;
 
 /**
  * Return the kind of trigger element for a menu
@@ -36,9 +53,17 @@ export const TriggerKind = Object.freeze({
  * @param  {Boolean} options.hasOnClick            Whether the menu has an onClick action.
  * @param  {Boolean} options.hasItems              Whether the menu has any items.
  * @param  {String}  options.hideDropdownWhenEmpty Enumeration of how to hide the dropdown when the menu is empty.
+ * @param  {Boolean} options.actionButtonVisible   Whether the action button of a split trigger is visible.
  * @return {String}  Trigger kind. One of the values of {@link TriggerKind}.
  */
-export function getTriggerKind({ isNested, renderMode, hasOnClick, hasItems, hideDropdownWhenEmpty }) {
+export function getTriggerKind({
+    isNested,
+    renderMode,
+    hasOnClick,
+    hasItems,
+    hideDropdownWhenEmpty,
+    actionButtonVisible
+}) {
     if (isNested) {
         return TriggerKind.SUBMENU;
     }
@@ -55,5 +80,25 @@ export function getTriggerKind({ isNested, renderMode, hasOnClick, hasItems, hid
         return TriggerKind.LINK;
     }
 
-    return hasOnClick ? TriggerKind.SPLIT : TriggerKind.BUTTON;
+    if (hasOnClick) {
+        // The dropdown button is hidden for an empty menu
+        const menuButtonVisible = "icon" !== hideDropdownWhenEmpty || hasItems;
+
+        if (actionButtonVisible && menuButtonVisible) {
+            return TriggerKind.SPLIT;
+        }
+
+        if (actionButtonVisible) {
+            return TriggerKind.SPLIT_ACTION_ONLY;
+        }
+
+        if (menuButtonVisible) {
+            return TriggerKind.SPLIT_MENU_ONLY;
+        }
+
+        // Without both buttons nothing is rendered
+        return TriggerKind.NONE;
+    }
+
+    return TriggerKind.BUTTON;
 }

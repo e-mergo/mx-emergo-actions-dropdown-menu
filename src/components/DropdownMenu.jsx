@@ -32,7 +32,7 @@ import { isActionUnavailable, setupActionCallback } from "../util/action-callbac
  * @param {String}  options.onClick               Menu onClick action.
  * @param {String}  options.actionButtonStyle     Menu action button style attribute.
  * @param {Boolean} options.actionButtonBorder    Whether the action button has a border.
- * @param {Boolean} options.actionButtonVisible   Whether the action button is visible.
+ * @param {Object}  options.actionButtonVisible   Expression for whether the action button is visible.
  * @param {String}  options.hideDropdownWhenEmpty Enumeration of how to hide the dropdown when the menu is empty.
  * @param {Number}  options.tabIndex              Mendix widget element tabindex.
  * @param {Object}  options.style                 Mendix widget element styles.
@@ -228,11 +228,11 @@ export function DropdownMenu({
             interaction={interaction}
             position={position}
             alignment={alignment}
-            // Ignore an action the user is not allowed to run, so no split button is rendered
-            onClick={onClick?.isAuthorized ? setupActionCallback(onClick) : null}
+            onClick={setupActionCallback(onClick)}
             actionButtonStyle={actionButtonStyle}
             actionButtonBorder={actionButtonBorder}
-            actionButtonVisible={actionButtonVisible}
+            // Hide the action button when the user is not allowed to run the action
+            actionButtonVisible={!!actionButtonVisible?.value && !!onClick?.isAuthorized}
             // Disable the action button when the action cannot be executed or is executing
             actionButtonDisabled={isActionUnavailable(onClick)}
             hideDropdownWhenEmpty={hideDropdownWhenEmpty}

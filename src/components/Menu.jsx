@@ -27,7 +27,7 @@ import {
 import classNames from "classnames";
 import { MenuContext } from "./MenuContext";
 import { TriggerElement } from "./TriggerElement";
-import { getTriggerKind, TriggerKind } from "../util/trigger-kind";
+import { getTriggerKind, isSplitKind, TriggerKind } from "../util/trigger-kind";
 
 /**
  * MenuComponent element
@@ -126,14 +126,18 @@ export const MenuComponent = forwardRef(
             renderMode,
             hasOnClick: !!props.onClick,
             hasItems: !!children.length,
-            hideDropdownWhenEmpty
+            hideDropdownWhenEmpty,
+            actionButtonVisible
         });
 
         // Check whether the root menu is rendered as a link
         const isLink = TriggerKind.LINK === triggerKind;
 
-        // Check whether the root menu is split into an action button and a dropdown button
-        const isSplit = TriggerKind.SPLIT === triggerKind;
+        // Check whether the root menu is split into an action button and a dropdown button, either of which may be hidden
+        const isSplit = isSplitKind(triggerKind);
+
+        // Check whether both split buttons are rendered in a button group, which then holds the widget class and styles
+        const isButtonGroup = TriggerKind.SPLIT === triggerKind;
 
         // Check whether to show the dropdown icon
         const showDropdownIcon = isNested || "icon" !== hideDropdownWhenEmpty || !!children.length;
@@ -231,7 +235,7 @@ export const MenuComponent = forwardRef(
                       ...props
                   })
                 : getReferenceProps({
-                      ...(!isSplit && { style }),
+                      ...(!isButtonGroup && { style }),
                       ...parent.getItemProps({
                           ...(!isSplit && props),
                           onFocus(event) {
@@ -319,7 +323,7 @@ export const MenuComponent = forwardRef(
                     hasFocusInside={hasFocusInside}
                     menuButtonProps={{
                         className: classNames({
-                            [className || ""]: !isSplit,
+                            [className || ""]: !isButtonGroup,
                             "btn-bordered": border,
                             [`btn-${buttonStyle}`]: !isLink
                         }),
@@ -328,7 +332,7 @@ export const MenuComponent = forwardRef(
                         tabIndex: !isNested ? tabIndex : parent.activeIndex === index ? 0 : -1
                     }}
                     actionButtonProps={
-                        isSplit && actionButtonVisible?.value
+                        isSplit
                             ? {
                                   icon,
                                   label,

@@ -31,7 +31,7 @@ import { TriggerKind } from "../util/trigger-kind";
  * @param {Boolean} options.isOpen            Whether the menu is open.
  * @param {Boolean} options.hasFocusInside    Whether the menu has focus.
  * @param {Object}  options.menuButtonProps   Presentational props for the menu button.
- * @param {Object}  options.actionButtonProps Props for the action button of a split trigger, or undefined to hide it.
+ * @param {Object}  options.actionButtonProps Props for the action button of a split trigger.
  */
 export const TriggerElement = forwardRef(
     (
@@ -69,6 +69,19 @@ export const TriggerElement = forwardRef(
             </div>
         );
 
+        // Dropdown button of a split trigger, showing only the dropdown icon
+        const dropdownButtonElement = (
+            <MenuButton
+                ref={forwardedRef}
+                isOpen={isOpen}
+                hasFocusInside={hasFocusInside}
+                {...menuButtonProps}
+                {...triggerProps}
+            >
+                {dropdownIconElement}
+            </MenuButton>
+        );
+
         switch (kind) {
             // Render nothing for empty menus
             case TriggerKind.NONE:
@@ -92,20 +105,18 @@ export const TriggerElement = forwardRef(
             case TriggerKind.SPLIT:
                 return (
                     <ButtonGroup className={className} style={style}>
-                        {actionButtonProps && <ActionButton {...actionButtonProps} />}
-                        {showDropdownIcon && (
-                            <MenuButton
-                                ref={forwardedRef}
-                                isOpen={isOpen}
-                                hasFocusInside={hasFocusInside}
-                                {...menuButtonProps}
-                                {...triggerProps}
-                            >
-                                {dropdownIconElement}
-                            </MenuButton>
-                        )}
+                        <ActionButton {...actionButtonProps} />
+                        {dropdownButtonElement}
                     </ButtonGroup>
                 );
+
+            // Render only the action button of a split trigger
+            case TriggerKind.SPLIT_ACTION_ONLY:
+                return <ActionButton className={className} style={style} {...actionButtonProps} />;
+
+            // Render only the dropdown button of a split trigger
+            case TriggerKind.SPLIT_MENU_ONLY:
+                return dropdownButtonElement;
 
             // Render a single button or link. Also for submenu items.
             case TriggerKind.BUTTON:
@@ -135,6 +146,7 @@ export const TriggerElement = forwardRef(
  *
  * @since 1.13.0
  *
+ * @param {String}  options.className   Element class name.
  * @param {Object}  options.icon        Action button icon attribute. See {@link https://docs.mendix.com/apidocs-mxsdk/apidocs/pluggable-widgets-client-apis/#icon-value}.
  * @param {String}  options.label       Action button label attribute.
  * @param {String}  options.buttonStyle Action button style attribute.
@@ -142,7 +154,7 @@ export const TriggerElement = forwardRef(
  * @param {Number}  options.tabIndex    Element tabindex.
  * @param {Boolean} options.disabled    Whether the action button is disabled.
  */
-function ActionButton({ icon, label, buttonStyle, border, tabIndex, disabled, ...props }) {
+function ActionButton({ className, icon, label, buttonStyle, border, tabIndex, disabled, ...props }) {
     // Disabled buttons use aria-disabled instead of the disabled attribute, so they keep
     // focus when they become disabled, like while their action is executing.
     return (
@@ -150,6 +162,7 @@ function ActionButton({ icon, label, buttonStyle, border, tabIndex, disabled, ..
             type="button"
             className={classNames(
                 "btn mx-button action-button",
+                className,
                 { "btn-bordered": border },
                 `btn-${buttonStyle}`,
                 // Button class for disabled styling without the disabled attribute
