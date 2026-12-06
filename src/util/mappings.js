@@ -87,8 +87,7 @@ export const keysToHideByMenuItemType = {
         ...dividerItemKeys,
         "onClick",
         "closeOnClick",
-        "border",
-        "disabled"
+        "border"
     ],
     submenuEnd: [
         ...booleanMenuItemKeys,

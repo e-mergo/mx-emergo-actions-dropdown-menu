@@ -58,6 +58,7 @@ import { getTriggerKind, isSplitKind, TriggerKind } from "../util/trigger-kind";
  * @param {String}  options.hideDropdownWhenEmpty Enumeration of how to hide the dropdown when the menu is empty.
  * @param {Number}  options.tabIndex              Mendix widget element tabindex.
  * @param {Object}  options.style                 Mendix widget element styles.
+ * @param {Boolean} options.disabled              Whether the submenu is disabled. Only applies to nested menus.
  */
 export const MenuComponent = forwardRef(
     (
@@ -83,12 +84,13 @@ export const MenuComponent = forwardRef(
             hideDropdownWhenEmpty,
             tabIndex,
             style,
+            disabled,
             ...props
         },
         forwardedRef
     ) => {
         // Define state for showing/hiding the menu
-        const [isOpen, setIsOpen] = useState(false);
+        const [isOpenState, setIsOpen] = useState(false);
 
         // Define state for focusing inside the menu
         const [hasFocusInside, setHasFocusInside] = useState(false);
@@ -119,6 +121,12 @@ export const MenuComponent = forwardRef(
 
         // Check whether the current node is nested
         const isNested = parentId !== null;
+
+        // Check whether the submenu is disabled. Only nested menus can be disabled.
+        const isDisabled = isNested && !!disabled;
+
+        // A disabled submenu stays closed, also when it becomes disabled while open
+        const isOpen = isOpenState && !isDisabled;
 
         // Determine which element triggers the menu
         const triggerKind = getTriggerKind({
@@ -188,14 +196,14 @@ export const MenuComponent = forwardRef(
             whileElementsMounted: autoUpdate
         });
 
-        // Define interactions
+        // Define interactions. A disabled submenu cannot be opened by pointer or keyboard.
         const hover = useHover(context, {
-            enabled: isNested || "hover" === interaction,
+            enabled: !isDisabled && (isNested || "hover" === interaction),
             delay: { open: 75 },
             handleClose: safePolygon({ blockPointerEvents: true })
         });
         const click = useClick(context, {
-            enabled: isNested || "click" === interaction,
+            enabled: !isDisabled && (isNested || "click" === interaction),
             event: "mousedown",
             toggle: !isNested,
             ignoreMouse: isNested
@@ -203,6 +211,7 @@ export const MenuComponent = forwardRef(
         const dismiss = useDismiss(context, { bubbles: true });
         const role = useRole(context, { role: "menu" });
         const listNavigation = useListNavigation(context, {
+            enabled: !isDisabled,
             listRef: elementsRef,
             activeIndex,
             nested: isNested,
@@ -337,11 +346,15 @@ export const MenuComponent = forwardRef(
                         className: classNames({
                             [className || ""]: !isButtonGroup,
                             "btn-bordered": border,
-                            [`btn-${buttonStyle}`]: !isLink
+                            [`btn-${buttonStyle}`]: !isLink,
+                            // Button class for disabled styling without the disabled attribute
+                            disabled: isDisabled
                         }),
                         isLink,
                         isNested,
-                        tabIndex: !isNested ? tabIndex : parent.activeIndex === index ? 0 : -1
+                        tabIndex: !isNested ? tabIndex : parent.activeIndex === index ? 0 : -1,
+                        // Disabled submenus use aria-disabled instead of the disabled attribute, like menu items
+                        "aria-disabled": isDisabled || undefined
                     }}
                     actionButtonProps={
                         isSplit
