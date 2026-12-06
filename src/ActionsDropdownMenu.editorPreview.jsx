@@ -11,6 +11,18 @@ import styles from "./ui/ActionsDropdownMenu.scss";
 const toIconValue = icon => (icon ? { value: icon } : undefined);
 
 /**
+ * Return a preview action in the shape of a runtime action value
+ *
+ * The action is authorized and available, so the split button is shown enabled,
+ * but executing it does nothing.
+ *
+ * @param  {Object} action Preview action, or null when not set.
+ * @return {Object}        Action value, or undefined when not set.
+ */
+const toActionValue = action =>
+    action ? { isAuthorized: true, canExecute: true, isExecuting: false, execute: () => {} } : undefined;
+
+/**
  * Widget preview element
  *
  * Renders the menu trigger in design mode. Preview props hold the configured values
@@ -73,7 +85,7 @@ export function preview({
             interaction={openOn}
             position={position}
             alignment={alignment}
-            onClick={onClick}
+            onClick={toActionValue(onClick)}
             actionButtonStyle={actionButtonStyle}
             actionButtonBorder={actionButtonBorder}
             actionButtonVisible={{ value: isActionButtonVisible }}

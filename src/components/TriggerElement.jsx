@@ -140,14 +140,30 @@ export const TriggerElement = forwardRef(
  * @param {String}  options.buttonStyle Action button style attribute.
  * @param {Boolean} options.border      Whether the action button has a border.
  * @param {Number}  options.tabIndex    Element tabindex.
+ * @param {Boolean} options.disabled    Whether the action button is disabled.
  */
-function ActionButton({ icon, label, buttonStyle, border, tabIndex, ...props }) {
+function ActionButton({ icon, label, buttonStyle, border, tabIndex, disabled, ...props }) {
+    // Disabled buttons use aria-disabled instead of the disabled attribute, so they keep
+    // focus when they become disabled, like while their action is executing.
     return (
         <button
             type="button"
-            className={classNames("btn mx-button action-button", { "btn-bordered": border }, `btn-${buttonStyle}`)}
+            className={classNames(
+                "btn mx-button action-button",
+                { "btn-bordered": border },
+                `btn-${buttonStyle}`,
+                // Button class for disabled styling without the disabled attribute
+                { disabled }
+            )}
             tabIndex={tabIndex}
             {...props}
+            onClick={event => {
+                // Ignore clicks on a disabled button
+                if (disabled) return;
+
+                props.onClick?.(event);
+            }}
+            aria-disabled={disabled || undefined}
         >
             {(icon || label) && (
                 <div className="root-label">

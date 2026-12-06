@@ -54,6 +54,7 @@ import { getTriggerKind, TriggerKind } from "../util/trigger-kind";
  * @param {String}  options.actionButtonStyle     Menu action button style attribute.
  * @param {Boolean} options.actionButtonBorder    Whether the action button has a border.
  * @param {Boolean} options.actionButtonVisible   Whether the action button is visible.
+ * @param {Boolean} options.actionButtonDisabled  Whether the action button is disabled.
  * @param {String}  options.hideDropdownWhenEmpty Enumeration of how to hide the dropdown when the menu is empty.
  * @param {Number}  options.tabIndex              Mendix widget element tabindex.
  * @param {Object}  options.style                 Mendix widget element styles.
@@ -78,6 +79,7 @@ export const MenuComponent = forwardRef(
             actionButtonStyle,
             actionButtonBorder,
             actionButtonVisible,
+            actionButtonDisabled,
             hideDropdownWhenEmpty,
             tabIndex,
             style,
@@ -333,7 +335,8 @@ export const MenuComponent = forwardRef(
                                   buttonStyle: actionButtonStyle,
                                   border: actionButtonBorder,
                                   tabIndex,
-                                  ...props
+                                  ...props,
+                                  disabled: actionButtonDisabled
                               }
                             : undefined
                     }

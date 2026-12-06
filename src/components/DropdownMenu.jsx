@@ -228,10 +228,13 @@ export function DropdownMenu({
             interaction={interaction}
             position={position}
             alignment={alignment}
-            onClick={setupActionCallback(onClick)}
+            // Ignore an action the user is not allowed to run, so no split button is rendered
+            onClick={onClick?.isAuthorized ? setupActionCallback(onClick) : null}
             actionButtonStyle={actionButtonStyle}
             actionButtonBorder={actionButtonBorder}
             actionButtonVisible={actionButtonVisible}
+            // Disable the action button when the action cannot be executed or is executing
+            actionButtonDisabled={isActionUnavailable(onClick)}
             hideDropdownWhenEmpty={hideDropdownWhenEmpty}
             tabIndex={tabIndex || 0}
             style={style}
