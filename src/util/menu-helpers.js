@@ -3,6 +3,54 @@ import { keysToHideByMenuItemType } from "./mappings";
 import { isActionUnavailable, setupActionCallback } from "./action-callback";
 
 /**
+ * Return whether a menu item is shown
+ *
+ * A menu item is shown when it is visible and the user is allowed to run its on click action.
+ *
+ * @since 1.13.0
+ *
+ * @param  {Object}  item         Menu item with Mendix values.
+ * @param  {Object}  item.visible Visibility value.
+ * @param  {Object}  item.onClick On click action, or undefined when there is no action.
+ * @return {Boolean}              Whether the menu item is shown
+ */
+export const isMenuItemShown = ({ visible, onClick }) => !!visible?.value && (!onClick || onClick.isAuthorized);
+
+/**
+ * Return the runtime values of the properties that menu items have in common
+ *
+ * @since 1.13.0
+ *
+ * @param  {Object} item Menu item with Mendix values.
+ * @return {Object}      Parsed property values. The visibility is cleared, as it is not a DOM attribute.
+ */
+export const getMenuItemValues = item => ({
+    className: item.className?.value,
+    label: item.label?.value,
+    subtitle: item.subtitle?.value,
+    onClick: setupActionCallback(item.onClick),
+    closeOnClick: item.closeOnClick?.value,
+
+    // Disable by expression, or when the action cannot be executed or is executing
+    disabled: item.disabled?.value || isActionUnavailable(item.onClick) || undefined,
+    visible: undefined
+});
+
+/**
+ * Remove the properties that do not apply to a menu item
+ *
+ * Removes empty values and the properties that do not belong to the menu item type.
+ *
+ * @since 1.13.0
+ *
+ * @param  {Object} props    Menu item props.
+ * @param  {String} itemType Menu item type.
+ * @return {Object}          Menu item props without unintended properties
+ */
+export const cleanMenuItemProps = (props, itemType) =>
+    _.omit(_.omitBy(props, _.isNil), keysToHideByMenuItemType[itemType]);
+
+/**
  * Return the MenuItemList items
  *
  * @since 1.10.0
@@ -70,31 +118,11 @@ export function getMenuItemList({
                 disabled: getDynamicDataItemValue(disabled, item)
             }))
 
-            // Remove invisible items
-            .filter(item => item.visible?.value)
-
-            // Remove unauthorized actions
-            .filter(item => !item.onClick || item.onClick.isAuthorized)
+            // Remove invisible items and unauthorized actions
+            .filter(isMenuItemShown)
 
             // Parse calculated attributes
-            .map(item => ({
-                ...item,
-                className: item.className?.value,
-                label: item.label?.value,
-                subtitle: item.subtitle?.value,
-                onClick: setupActionCallback(item.onClick),
-                closeOnClick: item.closeOnClick?.value,
-
-                // Disable by expression, or when the action cannot be executed or is executing
-                disabled: item.disabled?.value || isActionUnavailable(item.onClick) || undefined,
-                visible: undefined
-            }))
-
-            // Remove unintended attributes
-            .map(props => _.omitBy(props, _.isNil))
-
-            // Remove unintended attributes by itemType
-            .map(props => _.omit(props, keysToHideByMenuItemType.action));
+            .map(item => cleanMenuItemProps({ ...item, ...getMenuItemValues(item) }, "action"));
 
     return createMenuItems(items);
 }

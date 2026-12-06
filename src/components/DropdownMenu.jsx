@@ -7,8 +7,15 @@ import { MenuItem } from "./MenuItem";
 import { MenuItemBoolean } from "./MenuItemBoolean";
 import { MenuItemEnum } from "./MenuItemEnum";
 import { MenuItemWidgets } from "./MenuItemWidgets";
-import { keysToHideByMenuItemType } from "../util/mappings";
-import { createHierarchy, getEnumerationOptions, getMenuItemList, removeRedundantDividers } from "../util/menu-helpers";
+import {
+    cleanMenuItemProps,
+    createHierarchy,
+    getEnumerationOptions,
+    getMenuItemList,
+    getMenuItemValues,
+    isMenuItemShown,
+    removeRedundantDividers
+} from "../util/menu-helpers";
 import { isActionUnavailable, setupActionCallback } from "../util/action-callback";
 
 /**
@@ -67,26 +74,16 @@ export function DropdownMenu({
      */
     const createMenuItems = (list, parent = {}) => {
         const menuItems = list
-            // Remove invisible items
-            .filter(item => item.visible?.value)
-
-            // Remove unauthorized actions
-            .filter(item => !item.onClick || item.onClick.isAuthorized)
+            // Remove invisible items and unauthorized actions
+            .filter(isMenuItemShown)
 
             // Setup elements
             .map(item => {
                 // Prepare props
                 const props = {
                     ...item,
-                    className: item.className?.value,
-                    label: item.label?.value,
-                    subtitle: item.subtitle?.value,
-                    onClick: setupActionCallback(item.onClick),
-                    closeOnClick: item.closeOnClick?.value,
-                    // Disable by expression, or when the action cannot be executed or is executing
-                    disabled: item.disabled?.value || isActionUnavailable(item.onClick) || undefined,
+                    ...getMenuItemValues(item),
                     dividerAlwaysShow: item.dividerAlwaysShow?.value,
-                    visible: undefined,
                     list: undefined,
                     inheritMenuClassName: undefined
                 };
@@ -159,10 +156,7 @@ export function DropdownMenu({
             .filter(Boolean)
 
             // Remove unintended attributes
-            .map(props => _.omitBy(props, _.isNil))
-
-            // Remove unintended attributes by itemType
-            .map(props => _.omit(props, keysToHideByMenuItemType[props.itemType]));
+            .map(props => cleanMenuItemProps(props, props.itemType));
 
         return (
             removeRedundantDividers(menuItems)
