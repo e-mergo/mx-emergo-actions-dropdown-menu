@@ -113,6 +113,8 @@ The following attributes may be set on a menu item:
 
 Use _Disabled_ to show a menu item that cannot be clicked, for example when the user may see an action but cannot run it in the current state. Disabled menu items are greyed out and skipped when navigating the menu with the keyboard. This applies to _Action_, _Boolean_, _Data source_, _Enumeration_ and _Submenu_ menu items. A disabled submenu cannot be opened. For _Enumeration_ menu items the expression applies to all options. Menu items are also disabled when their on click action cannot be executed or is still executing. Menu items whose on click action the user is not allowed to run are hidden.
 
+Use _Menu class_ on a _Submenu_ menu item to set the class name of the submenu. Set _Inherit menu class_ to true to also apply the class names of the parent menu. For a submenu in the dropdown menu, that is the dropdown menu's _Menu class_. For a nested submenu, that is both the menu class the parent submenu inherited and the parent submenu's own _Menu class_.
+
 _Divider_ menu items are removed automatically when they do not separate other menu items: a first divider without a caption, a last divider, or a divider that is followed by another divider. Of subsequent dividers only the last one is shown. Set the _Always show_ expression to true to keep a divider in place regardless. A divider that directly follows a divider that is always shown is then removed instead. _Always show_ does not override _Visible_.
 
 Tip: clicking a _Boolean_ or _Enumeration_ menu item results in setting a new value in the related attribute, but the changes are **not** committed. To commit the changes in the attribute, use the onClick action to trigger a microflow in which the change is processed and committed. If the change is not committed, any triggered rollback (Cancel changes) will result in losing the change.
@@ -153,6 +155,7 @@ Some CSS custom properties are defined to allow for more detailed control over w
 ```
 // Menu container
 --widget-actions-dropdown-menu-min-width
+--widget-actions-dropdown-menu-max-width
 --widget-actions-dropdown-menu-bg
 --widget-actions-dropdown-menu-border-width
 --widget-actions-dropdown-menu-border-color
@@ -160,15 +163,19 @@ Some CSS custom properties are defined to allow for more detailed control over w
 --widget-actions-dropdown-menu-box-shadow
 --widget-actions-dropdown-menu-z-index
 
+// Menu trigger
+--widget-actions-dropdown-menu-trigger-icon-spacing
+--widget-actions-dropdown-menu-trigger-dropdown-icon-spacing
+
 // Menu item
 --widget-actions-dropdown-menu-item-spacing-block
 --widget-actions-dropdown-menu-item-spacing-inline
+--widget-actions-dropdown-menu-item-gap
 --widget-actions-dropdown-menu-item-disabled-opacity
 
 // Menu divider
 --widget-actions-dropdown-menu-divider-spacing-top
 --widget-actions-dropdown-menu-divider-spacing-bottom
---widget-actions-dropdown-menu-divider-height
 ```
 
 ## FAQ
@@ -182,6 +189,12 @@ E-mergo provides paid support through standard support contracts. For other scen
 Requests for additional features can be posted in the widget's GitHub repository. Depending on your own code samples and the availability of E-mergo developers your request may be considered and included.
 
 ## Changelog
+
+#### 1.14.0 - 20261207
+
+-   Added CSS custom properties for the maximum width of menu items, the spacing between a menu item's icon and caption, and the spacing of the icon and the dropdown icon in the menu trigger.
+-   Fixed screen readers not announcing a name for Widgets menu items. The menu item's caption is now used as its accessible name.
+-   Fixed _Inherit menu class_ for nested submenus. A nested submenu now inherits all class names of its parent submenu's menu, including the parent submenu's own _Menu class_.
 
 #### 1.13.0 - 20261207
 
