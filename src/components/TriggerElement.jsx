@@ -180,7 +180,7 @@ function ActionButton({ className, icon, label, buttonStyle, border, tabIndex, d
         >
             {(icon || label) && (
                 <div className="root-label">
-                    <Icon icon={icon} />
+                    <Icon className="menu-item-icon" icon={icon} />
                     <Caption label={label} />
                 </div>
             )}
