@@ -142,8 +142,10 @@ export function DropdownMenu({
                     case "submenu": {
                         // Extend item properties
                         props.submenuClassName = item.submenuClassName?.value || undefined;
+                        // Inherit all classes of the parent's menu: its inherited menu class and its own submenu class
                         if (item.inheritMenuClassName?.value) {
-                            props.menuClassName = parent.menuClassName;
+                            props.menuClassName =
+                                classNames(parent.menuClassName, parent.submenuClassName) || undefined;
                         }
 
                         // Setup submenu children
