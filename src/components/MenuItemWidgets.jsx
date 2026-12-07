@@ -9,7 +9,7 @@ import { MenuContext } from "./MenuContext";
  * @since 1.11.0
  *
  * @param {String}  options.className    Menu item class name.
- * @param {String}  options.label        Optional. Menu item label attribute.
+ * @param {String}  options.label        Optional. Menu item label attribute, used for typeahead and as the accessible name.
  * @param {String}  options.itemContent  Menu item widgets.
  * @param {String}  options.closeOnClick Whether the menu closes on clicking the menu item.
  */
@@ -44,6 +44,8 @@ export function MenuItemWidgets({ className, label, itemContent: children, close
                 }
             })}
             tabIndex={isActive ? 0 : -1}
+            // Name the menu item for screen readers, as the caption is not shown
+            aria-label={label || undefined}
         >
             {children}
         </div>
