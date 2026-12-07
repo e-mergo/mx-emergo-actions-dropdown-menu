@@ -18,6 +18,16 @@ import {
 } from "../util/menu-helpers";
 import { isActionUnavailable, setupActionCallback } from "../util/action-callback";
 
+// Define the component that renders each menu item type. Data source items are rendered separately.
+const componentsByMenuItemType = {
+    action: MenuItem,
+    boolean: MenuItemBoolean,
+    divider: MenuDivider,
+    enumeration: MenuItemEnum,
+    submenu: Menu,
+    widgets: MenuItemWidgets
+};
+
 /**
  * DropdownMenu element
  *
@@ -167,43 +177,22 @@ export function DropdownMenu({
                 // Setup elements
                 // Separate the item type and the stable key from the component props
                 .map(({ itemType, key, ...props }) => {
-                    switch (itemType) {
-                        // List of menu items
-                        case "actionList": {
-                            return (
-                                <Fragment key={key}>
-                                    {props.items.map(({ key: itemKey, ...itemProps }) => (
-                                        <MenuItem key={itemKey} {...itemProps} />
-                                    ))}
-                                </Fragment>
-                            );
-                        }
-
-                        // Add boolean menu item
-                        case "boolean":
-                            return <MenuItemBoolean key={key} {...props} />;
-
-                        // Add divider item
-                        case "divider":
-                            // Only used for removing redundant dividers, not a DOM attribute
-                            return <MenuDivider key={key} {..._.omit(props, "dividerAlwaysShow")} />;
-
-                        // Add menu items from enumeration
-                        case "enumeration":
-                            return <MenuItemEnum key={key} {...props} />;
-
-                        // Add submenu
-                        case "submenu":
-                            return <Menu key={key} {...props} />;
-
-                        // Add widgets item
-                        case "widgets":
-                            return <MenuItemWidgets key={key} {...props} />;
-
-                        // Add generic menu item
-                        default:
-                            return <MenuItem key={key} {...props} />;
+                    // List of menu items renders a menu item per data source object
+                    if ("actionList" === itemType) {
+                        return (
+                            <Fragment key={key}>
+                                {props.items.map(({ key: itemKey, ...itemProps }) => (
+                                    <MenuItem key={itemKey} {...itemProps} />
+                                ))}
+                            </Fragment>
+                        );
                     }
+
+                    // Other items render a single component, defaulting to a generic menu item
+                    const Component = componentsByMenuItemType[itemType] || MenuItem;
+
+                    // Divider setting is only used for removing redundant dividers, not a DOM attribute
+                    return <Component key={key} {..._.omit(props, "dividerAlwaysShow")} />;
                 })
         );
     };
