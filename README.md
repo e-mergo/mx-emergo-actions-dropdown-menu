@@ -30,6 +30,10 @@ Set the menu button label with plain text or use parameters to create a dynamic 
 
 Set the menu button icon with a icon or image from the icon library.
 
+### Accessible label
+
+Set the text that screen readers announce for the menu button when it shows no caption. This applies to the dropdown button of a split button, which only shows the dropdown icon, and to a menu button or link with only an icon. The default text is "More options". The label is translatable like the caption. Custom render mode has a separate _Accessible label_ for the menu trigger, see Render mode.
+
 ### Render mode
 
 Set the render mode of the trigger element: button, link or custom.
@@ -37,6 +41,8 @@ Set the render mode of the trigger element: button, link or custom.
 -   **Button** This mode displays the menu trigger as a button.
 -   **Link** This mode displays the menu trigger as a link. This mode does not support click interaction combined with an on click event.
 -   **Custom** This mode enables any widget content to be used as the menu trigger.
+
+In Custom render mode the widget content is wrapped in an element that acts as a button: it can be focused and opens the menu like the trigger in the other render modes. Use content that is not interactive itself, like text, icons or images. Interactive widgets in the content, like buttons, links or input fields, end up inside the wrapping button. They are then harder to reach with the keyboard and are not announced correctly by screen readers. With click interaction, clicking them also opens the menu. Give the content a clear text, or an image with a description, so screen readers can announce what the trigger does. When the content cannot have text, like an avatar image, set the _Accessible label_ of the menu trigger. Screen readers then announce that label instead of the content. It is empty by default, so the content is announced.
 
 ### Button style
 
@@ -65,6 +71,8 @@ Set the visibility of the dropdown menu like any other widget.
 ### Events: On click
 
 Optionally set the menu button click action. When set, the menu button is split into a button group combining an action button and a dropdown button. Additionally set a separate button style, border decoration and the visibility for the action button.
+
+The action button is disabled when the action cannot be executed or is still executing. When the user is not allowed to run the action, the action button is hidden, as if its visibility were set to false.
 
 ### Menu dropdown icon
 
@@ -97,9 +105,15 @@ The following attributes may be set on a menu item:
 -   On click event
 -   Close on click
 -   Visible
+-   Always show
+-   Disabled
 -   Class
 -   Menu class
 -   Inherit menu class
+
+Use _Disabled_ to show a menu item that cannot be clicked, for example when the user may see an action but cannot run it in the current state. Disabled menu items are greyed out and skipped when navigating the menu with the keyboard. This applies to _Action_, _Boolean_, _Data source_, _Enumeration_ and _Submenu_ menu items. A disabled submenu cannot be opened. For _Enumeration_ menu items the expression applies to all options. Menu items are also disabled when their on click action cannot be executed or is still executing. Menu items whose on click action the user is not allowed to run are hidden.
+
+_Divider_ menu items are removed automatically when they do not separate other menu items: a first divider without a caption, a last divider, or a divider that is followed by another divider. Of subsequent dividers only the last one is shown. Set the _Always show_ expression to true to keep a divider in place regardless. A divider that directly follows a divider that is always shown is then removed instead. _Always show_ does not override _Visible_.
 
 Tip: clicking a _Boolean_ or _Enumeration_ menu item results in setting a new value in the related attribute, but the changes are **not** committed. To commit the changes in the attribute, use the onClick action to trigger a microflow in which the change is processed and committed. If the change is not committed, any triggered rollback (Cancel changes) will result in losing the change.
 
@@ -149,6 +163,7 @@ Some CSS custom properties are defined to allow for more detailed control over w
 // Menu item
 --widget-actions-dropdown-menu-item-spacing-block
 --widget-actions-dropdown-menu-item-spacing-inline
+--widget-actions-dropdown-menu-item-disabled-opacity
 
 // Menu divider
 --widget-actions-dropdown-menu-divider-spacing-top
@@ -167,6 +182,27 @@ E-mergo provides paid support through standard support contracts. For other scen
 Requests for additional features can be posted in the widget's GitHub repository. Depending on your own code samples and the availability of E-mergo developers your request may be considered and included.
 
 ## Changelog
+
+#### 1.13.0 - 20261207
+
+-   Added the _Disabled_ setting for menu items. Disabled menu items are shown but cannot be clicked. Disabled submenus cannot be opened.
+-   Added the _Accessible label_ setting. Screen readers announce it for the menu button when it shows no caption, like the dropdown button of a split button.
+-   Added the _Accessible label_ setting for the Custom render mode. Screen readers announce it for the menu trigger instead of its content.
+-   Added the _Always show_ attribute for Divider menu items to prevent the divider from being removed automatically.
+-   Added structure mode preview. In structure mode the widget now shows the button type and all menu items.
+-   Added Studio Pro warnings for a submenu without menu items, a submenu without a submenu end, a submenu end without a submenu, and a menu item without a caption or icon.
+-   Changed internal logic to harden rendering of widget elements.
+-   Changed removing subsequent dividers to show the last divider instead of the first.
+-   Changed menu items whose on click action cannot be executed to be shown disabled instead of hidden. Menu items are also disabled while their on click action is executing.
+-   Changed the action button to be disabled when its on click action cannot be executed or is executing, and to be hidden when the user is not allowed to run the action.
+-   Fixed removing a first divider that has a caption.
+-   Fixed showing a last divider when it followed another divider.
+-   Fixed losing the widget class and styles when only the action button or only the dropdown button is shown.
+-   Fixed rendering an empty button group when the action button is hidden and the dropdown button is hidden because the menu is empty.
+-   Fixed an Enumeration menu item without options counting as a menu item, which kept empty menus and dividers in place.
+-   Fixed typing the first letter of a submenu's caption not moving focus to that submenu.
+-   Fixed screen readers announcing the file name of image icons.
+-   Fixed screen readers not announcing the state of Boolean and Enumeration menu items. They are now exposed as checkbox and radio menu items.
 
 #### 1.12.0 - 20261106
 
