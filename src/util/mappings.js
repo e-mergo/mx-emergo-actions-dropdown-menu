@@ -1,123 +1,63 @@
-// Define boolean specific properties for menu items
-const booleanMenuItemKeys = ["booleanAttribute"];
+// Define properties that most menu item types have in common
+const commonKeys = ["itemType", "visible", "className"];
 
-// Define actionList specific properties for menu items
-const actionListMenuItemKeys = [
-    "actionListDatasource",
-    "actionListLabel",
-    "actionListSubtitle",
-    "actionListOnClick",
-    "actionListCloseOnClick",
-    "actionListVisible",
-    "actionListDisabled",
-    "actionListClassName"
-];
+// Define caption properties for menu items
+const captionKeys = ["label", "subtitle"];
 
-// Define enumeration specific properties for menu items
-const enumerationMenuItemKeys = ["enumerationAttribute", "enumerationAttributeHideSelected"];
+// Define button appearance properties for menu items
+const buttonKeys = ["icon", "buttonStyle", "border"];
 
-// Define submenu specific properties for menu items
-const submenuItemKeys = ["submenuClassName", "inheritMenuClassName"];
+// Define on click properties for menu items
+const actionKeys = ["onClick", "closeOnClick", "disabled"];
 
-// Define divider specific properties for menu items
-const dividerItemKeys = ["dividerAlwaysShow"];
-
-// Define widgets specific properties for menu items
-const widgetsItemKeys = ["itemContent"];
-
-// Define conditional properties for menu items
-export const keysToHideByMenuItemType = {
-    action: [
-        ...booleanMenuItemKeys,
-        ...actionListMenuItemKeys,
-        ...enumerationMenuItemKeys,
-        ...submenuItemKeys,
-        ...widgetsItemKeys,
-        ...dividerItemKeys
-    ],
+// Define the properties that apply to each menu item type
+export const keysByMenuItemType = {
+    action: [...commonKeys, ...captionKeys, ...buttonKeys, ...actionKeys],
     actionList: [
-        ...booleanMenuItemKeys,
-        ...enumerationMenuItemKeys,
-        ...submenuItemKeys,
-        ...widgetsItemKeys,
-        ...dividerItemKeys,
-        "label",
-        "subtitle",
-        "onClick",
-        "closeOnClick",
-        "visible",
-        "disabled",
-        "className"
+        "itemType",
+        ...buttonKeys,
+        "actionListDatasource",
+        "actionListLabel",
+        "actionListSubtitle",
+        "actionListOnClick",
+        "actionListCloseOnClick",
+        "actionListVisible",
+        "actionListDisabled",
+        "actionListClassName"
     ],
+    boolean: [...commonKeys, ...captionKeys, ...buttonKeys, ...actionKeys, "booleanAttribute"],
+    divider: [...commonKeys, "label", "dividerAlwaysShow"],
     enumeration: [
-        ...booleanMenuItemKeys,
-        ...actionListMenuItemKeys,
-        ...submenuItemKeys,
-        ...widgetsItemKeys,
-        ...dividerItemKeys,
-        "label",
-        "subtitle"
-    ],
-    boolean: [
-        ...actionListMenuItemKeys,
-        ...enumerationMenuItemKeys,
-        ...submenuItemKeys,
-        ...widgetsItemKeys,
-        ...dividerItemKeys
-    ],
-    divider: [
-        ...booleanMenuItemKeys,
-        ...actionListMenuItemKeys,
-        ...enumerationMenuItemKeys,
-        ...submenuItemKeys,
-        ...widgetsItemKeys,
-        "subtitle",
-        "onClick",
-        "closeOnClick",
-        "icon",
-        "buttonStyle",
-        "border",
-        "disabled"
+        ...commonKeys,
+        ...buttonKeys,
+        ...actionKeys,
+        "enumerationAttribute",
+        "enumerationAttributeHideSelected"
     ],
     submenu: [
-        ...booleanMenuItemKeys,
-        ...actionListMenuItemKeys,
-        ...enumerationMenuItemKeys,
-        ...widgetsItemKeys,
-        ...dividerItemKeys,
-        "onClick",
-        "closeOnClick",
-        "border"
-    ],
-    submenuEnd: [
-        ...booleanMenuItemKeys,
-        ...actionListMenuItemKeys,
-        ...enumerationMenuItemKeys,
-        ...submenuItemKeys,
-        ...widgetsItemKeys,
-        ...dividerItemKeys,
-        "label",
-        "subtitle",
-        "onClick",
-        "closeOnClick",
+        ...commonKeys,
+        ...captionKeys,
         "icon",
         "buttonStyle",
-        "border",
-        "visible",
         "disabled",
-        "className"
+        "submenuClassName",
+        "inheritMenuClassName"
     ],
-    widgets: [
-        ...booleanMenuItemKeys,
-        ...actionListMenuItemKeys,
-        ...enumerationMenuItemKeys,
-        ...submenuItemKeys,
-        ...dividerItemKeys,
-        "subtitle",
-        "onClick",
-        "icon",
-        "buttonStyle",
-        "border",
-        "disabled"
-    ]
+    submenuEnd: ["itemType"],
+    widgets: [...commonKeys, "label", "closeOnClick", "itemContent"]
 };
+
+// Define properties that are added at runtime, which are kept for every menu item type
+export const runtimeMenuItemKeys = ["key", "children", "items", "menuClassName"];
+
+// All menu item properties: every property that applies to at least one menu item type
+const allMenuItemKeys = Object.keys(keysByMenuItemType).reduce(
+    (all, itemType) => all.concat(keysByMenuItemType[itemType].filter(key => !all.includes(key))),
+    []
+);
+
+// Define the properties that do not apply to each menu item type, for hiding them in Studio Pro
+export const keysToHideByMenuItemType = Object.keys(keysByMenuItemType).reduce((hidden, itemType) => {
+    hidden[itemType] = allMenuItemKeys.filter(key => !keysByMenuItemType[itemType].includes(key));
+    return hidden;
+}, {});

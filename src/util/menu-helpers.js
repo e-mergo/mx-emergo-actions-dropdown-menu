@@ -1,5 +1,5 @@
 import * as _ from "lodash-es";
-import { keysToHideByMenuItemType } from "./mappings";
+import { keysByMenuItemType, runtimeMenuItemKeys } from "./mappings";
 import { isActionUnavailable, setupActionCallback } from "./action-callback";
 
 /**
@@ -39,7 +39,8 @@ export const getMenuItemValues = item => ({
 /**
  * Remove the properties that do not apply to a menu item
  *
- * Removes empty values and the properties that do not belong to the menu item type.
+ * Removes empty values and keeps only the properties that belong to the menu item type,
+ * plus the properties that are added at runtime.
  *
  * @since 1.13.0
  *
@@ -48,7 +49,7 @@ export const getMenuItemValues = item => ({
  * @return {Object}          Menu item props without unintended properties
  */
 export const cleanMenuItemProps = (props, itemType) =>
-    _.omit(_.omitBy(props, _.isNil), keysToHideByMenuItemType[itemType]);
+    _.pick(_.omitBy(props, _.isNil), [...keysByMenuItemType[itemType], ...runtimeMenuItemKeys]);
 
 /**
  * Return the MenuItemList items
