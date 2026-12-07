@@ -116,14 +116,14 @@ export const MenuComponent = forwardRef(
         // Get the parent node's id in the floating tree
         const parentId = useFloatingParentNodeId();
 
-        // Define item in the floating list
-        const { ref, index } = useListItem();
-
         // Check whether the current node is nested
         const isNested = parentId !== null;
 
         // Check whether the submenu is disabled. Only nested menus can be disabled.
         const isDisabled = isNested && !!disabled;
+
+        // Define item in the floating list. The label makes a submenu reachable by typeahead in its parent menu.
+        const { ref, index } = useListItem({ label: isNested && !isDisabled ? label : null });
 
         // A disabled submenu stays closed, also when it becomes disabled while open
         const isOpen = isOpenState && !isDisabled;
