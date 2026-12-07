@@ -1,6 +1,6 @@
 import { hidePropertiesIn, hideNestedPropertiesIn } from "@mendix/pluggable-widgets-tools";
 import { keysToHideByMenuItemType } from "./util/mappings";
-import { getTriggerKind, isSplitKind, TriggerKind } from "./util/trigger-kind";
+import { getTriggerKind, isMenuButtonCaptionless, isSplitKind, TriggerKind } from "./util/trigger-kind";
 
 // Define captions of menu item types, matching the type names in Studio Pro
 const menuItemTypeCaptions = {
@@ -97,6 +97,26 @@ export function getProperties(values, defaultProperties, target) {
 }
 
 /**
+ * Return the kind of trigger element for the configured menu
+ *
+ * Expressions cannot be evaluated in Studio Pro, so the menu is assumed to have items
+ * and the action button is only hidden when it is never visible.
+ *
+ * @param  {Object} values Widget property values.
+ * @return {String} Trigger kind. One of the values of {@link TriggerKind}.
+ */
+function getConfiguredTriggerKind(values) {
+    return getTriggerKind({
+        isNested: false,
+        renderMode: values.renderMode,
+        hasOnClick: !!values.onClick,
+        hasItems: true,
+        hideDropdownWhenEmpty: "no",
+        actionButtonVisible: "false" !== values.actionButtonVisible?.trim()
+    });
+}
+
+/**
  * Return the configuration problems to show in Studio Pro
  *
  * Required properties are already checked by Studio Pro. This reports menu
@@ -160,7 +180,26 @@ export function check(values) {
         if ("actionList" === item.itemType && !item.actionListLabel && !item.icon) {
             warn(index, "actionListLabel", "This Data source menu item has no caption or icon.");
         }
+
+        // Widgets items use their caption as accessible name and for typeahead
+        if ("widgets" === item.itemType && !item.label) {
+            warn(
+                index,
+                "label",
+                "This Widgets menu item has no caption. Screen readers announce the caption as the menu item's name."
+            );
+        }
     });
+
+    // Require an accessible label for a menu button without caption
+    if (isMenuButtonCaptionless(getConfiguredTriggerKind(values), !!values.label) && !values.menuButtonLabel) {
+        problems.push({
+            property: "menuButtonLabel",
+            severity: "warning",
+            message:
+                "The menu button shows no caption. Set an Accessible label so screen readers can announce the menu button."
+        });
+    }
 
     // Submenus that are not explicitly ended close at the end of the list
     submenus.forEach(submenu => {
@@ -210,15 +249,7 @@ export function getPreview(values, isDarkMode, version) {
  * @return {Object}  Preview definition
  */
 function getTriggerPreview(values, isDarkMode, linkColor) {
-    const kind = getTriggerKind({
-        isNested: false,
-        renderMode: values.renderMode,
-        hasOnClick: !!values.onClick,
-        hasItems: true,
-        hideDropdownWhenEmpty: "no",
-        // Expressions cannot be evaluated, so only hide the action button when it is never visible
-        actionButtonVisible: "false" !== values.actionButtonVisible?.trim()
-    });
+    const kind = getConfiguredTriggerKind(values);
 
     // Drop zone for custom trigger widgets. DropZone has no borders property, so the border comes from a container.
     if (TriggerKind.CUSTOM === kind) {

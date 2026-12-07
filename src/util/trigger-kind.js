@@ -41,6 +41,23 @@ export const isSplitKind = kind =>
     TriggerKind.SPLIT === kind || TriggerKind.SPLIT_ACTION_ONLY === kind || TriggerKind.SPLIT_MENU_ONLY === kind;
 
 /**
+ * Return whether the menu button of a trigger kind shows no caption
+ *
+ * The dropdown button of a split trigger never shows a caption. A single button or
+ * link shows no caption when it has no label.
+ *
+ * @since 1.14.0
+ *
+ * @param  {String}  kind     Trigger kind. One of the values of {@link TriggerKind}.
+ * @param  {Boolean} hasLabel Whether the menu has a label.
+ * @return {Boolean}          Whether the menu button shows no caption
+ */
+export const isMenuButtonCaptionless = (kind, hasLabel) =>
+    TriggerKind.SPLIT === kind ||
+    TriggerKind.SPLIT_MENU_ONLY === kind ||
+    ((TriggerKind.BUTTON === kind || TriggerKind.LINK === kind) && !hasLabel);
+
+/**
  * Return the kind of trigger element for a menu
  *
  * The order of the checks is significant: nesting and emptiness take precedence,

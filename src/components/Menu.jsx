@@ -27,7 +27,7 @@ import {
 import classNames from "classnames";
 import { MenuContext } from "./MenuContext";
 import { TriggerElement } from "./TriggerElement";
-import { getTriggerKind, isSplitKind, TriggerKind } from "../util/trigger-kind";
+import { getTriggerKind, isMenuButtonCaptionless, isSplitKind, TriggerKind } from "../util/trigger-kind";
 
 /**
  * MenuComponent element
@@ -153,10 +153,7 @@ export const MenuComponent = forwardRef(
 
         // Check whether the root menu button shows no caption: the dropdown button of a split trigger,
         // or a button or link without a label
-        const hasNoCaption =
-            TriggerKind.SPLIT === triggerKind ||
-            TriggerKind.SPLIT_MENU_ONLY === triggerKind ||
-            ((TriggerKind.BUTTON === triggerKind || TriggerKind.LINK === triggerKind) && !label);
+        const hasNoCaption = isMenuButtonCaptionless(triggerKind, !!label);
 
         // Check whether to show the dropdown icon
         const showDropdownIcon = isNested || "icon" !== hideDropdownWhenEmpty || !!children.length;

@@ -192,6 +192,7 @@ Requests for additional features can be posted in the widget's GitHub repository
 
 #### 1.14.0 - 20261207
 
+-   Added Studio Pro warnings for a menu button without caption or _Accessible label_, and for a Widgets menu item without caption.
 -   Added CSS custom properties for the maximum width of menu items, the spacing between a menu item's icon and caption, and the spacing of the icon and the dropdown icon in the menu trigger.
 -   Fixed screen readers not announcing a name for Widgets menu items. The menu item's caption is now used as its accessible name.
 -   Fixed _Inherit menu class_ for nested submenus. A nested submenu now inherits all class names of its parent submenu's menu, including the parent submenu's own _Menu class_.
