@@ -335,7 +335,8 @@ Start a submenu of actions with a menu item of type 'Submenu' and end a submenu 
                                 required="false"
                             >
                                 <caption>Inherit menu class</caption>
-                                <description>Indicate whether to inherit the class names of the parent's menu. For a nested submenu these include the parent submenu's own menu class.</description>
+                                <description
+                                >Indicate whether to inherit the class names of the parent's menu. For a nested submenu these include the parent submenu's own menu class.</description>
                                 <returnType type="Boolean" />
                             </property>
                         </propertyGroup>
