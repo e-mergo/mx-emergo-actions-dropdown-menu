@@ -40,8 +40,10 @@ import { getTriggerKind, isSplitKind, TriggerKind } from "../util/trigger-kind";
  * @param {String}  options.className             Element class name.
  * @param {String}  options.label                 Menu label attribute.
  * @param {Object}  options.icon                  Menu action icon attribute. See {@link https://docs.mendix.com/apidocs-mxsdk/apidocs/pluggable-widgets-client-apis/#icon-value}.
+ * @param {String}  options.menuButtonLabel       Menu button accessible label attribute, used when the menu button shows no caption.
  * @param {Object}  options.renderMode            Menu render mode attribute.
  * @param {Object}  options.customTrigger         Menu custom trigger content.
+ * @param {String}  options.customTriggerLabel    Menu custom trigger accessible label attribute.
  * @param {Object}  options.dropdownIcon          Menu dropdown icon attribute. See {@link https://docs.mendix.com/apidocs-mxsdk/apidocs/pluggable-widgets-client-apis/#icon-value}.
  * @param {String}  options.menuClassName         Menu class name attribute.
  * @param {String}  options.submenuClassName      Submenu class name attribute.
@@ -67,8 +69,10 @@ export const MenuComponent = forwardRef(
             className,
             label,
             icon,
+            menuButtonLabel,
             renderMode,
             customTrigger,
+            customTriggerLabel,
             dropdownIcon,
             menuClassName,
             submenuClassName,
@@ -146,6 +150,13 @@ export const MenuComponent = forwardRef(
 
         // Check whether both split buttons are rendered in a button group, which then holds the widget class and styles
         const isButtonGroup = TriggerKind.SPLIT === triggerKind;
+
+        // Check whether the root menu button shows no caption: the dropdown button of a split trigger,
+        // or a button or link without a label
+        const hasNoCaption =
+            TriggerKind.SPLIT === triggerKind ||
+            TriggerKind.SPLIT_MENU_ONLY === triggerKind ||
+            ((TriggerKind.BUTTON === triggerKind || TriggerKind.LINK === triggerKind) && !label);
 
         // Check whether to show the dropdown icon
         const showDropdownIcon = isNested || "icon" !== hideDropdownWhenEmpty || !!children.length;
@@ -241,6 +252,8 @@ export const MenuComponent = forwardRef(
                 ? getReferenceProps({
                       style,
                       tabIndex,
+                      // Name the custom trigger for screen readers instead of its content, only when set
+                      "aria-label": customTriggerLabel || undefined,
                       ...props
                   })
                 : getReferenceProps({
@@ -354,7 +367,9 @@ export const MenuComponent = forwardRef(
                         isNested,
                         tabIndex: !isNested ? tabIndex : parent.activeIndex === index ? 0 : -1,
                         // Disabled submenus use aria-disabled instead of the disabled attribute, like menu items
-                        "aria-disabled": isDisabled || undefined
+                        "aria-disabled": isDisabled || undefined,
+                        // Name the menu button for screen readers when it shows no caption
+                        "aria-label": (hasNoCaption && menuButtonLabel) || undefined
                     }}
                     actionButtonProps={
                         isSplit

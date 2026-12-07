@@ -25,6 +25,15 @@
                     <caption>Icon</caption>
                     <description />
                 </property>
+                <property key="menuButtonLabel" type="textTemplate" required="false">
+                    <caption>Accessible label</caption>
+                    <description
+                    >Text that screen readers announce for the menu button when it shows no caption: the dropdown button of a split button, or a button with only an icon.</description>
+                    <translations>
+                        <translation lang="en_US">More options</translation>
+                        <translation lang="nl_NL">Meer opties</translation>
+                    </translations>
+                </property>
                 <property key="renderMode" type="enumeration" defaultValue="button">
                     <caption>Render mode</caption>
                     <description />
@@ -54,6 +63,11 @@
                 <property key="customTrigger" type="widgets" required="true">
                     <caption>Menu trigger</caption>
                     <description />
+                </property>
+                <property key="customTriggerLabel" type="textTemplate" required="false">
+                    <caption>Accessible label</caption>
+                    <description
+                    >Text that screen readers announce for the menu trigger instead of its content. Use it when the content has no text, like an image.</description>
                 </property>
                 <property key="openOn" type="enumeration" defaultValue="hover">
                     <caption>Interaction</caption>

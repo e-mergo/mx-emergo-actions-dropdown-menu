@@ -49,12 +49,12 @@ export function getProperties(values, defaultProperties, target) {
         hidePropertiesIn(defaultProperties, values, ["actionButtonStyle", "actionButtonBorder", "actionButtonVisible"]);
     }
 
-    // Buttons
+    // Exclude fields for button mode
     if ("button" === values.renderMode) {
-        hidePropertiesIn(defaultProperties, values, ["customTrigger"]);
+        hidePropertiesIn(defaultProperties, values, ["customTrigger", "customTriggerLabel"]);
     }
 
-    // Links cannot do actions AND menus
+    // Exclude fields for link mode. Links cannot do actions AND menus
     if ("link" === values.renderMode) {
         hidePropertiesIn(defaultProperties, values, [
             "buttonStyle",
@@ -62,7 +62,8 @@ export function getProperties(values, defaultProperties, target) {
             "actionButtonStyle",
             "actionButtonBorder",
             "actionButtonVisible",
-            "customTrigger"
+            "customTrigger",
+            "customTriggerLabel"
         ]);
 
         if ("click" === values.openOn) {
@@ -70,11 +71,12 @@ export function getProperties(values, defaultProperties, target) {
         }
     }
 
-    // Custom triggers cannot have captions or do actions
+    // Exclude fields for custom mode. Custom triggers cannot have captions or do actions
     if ("custom" === values.renderMode) {
         hidePropertiesIn(defaultProperties, values, [
             "label",
             "icon",
+            "menuButtonLabel",
             "buttonStyle",
             "border",
             "actionButtonStyle",
