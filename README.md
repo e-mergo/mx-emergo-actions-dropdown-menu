@@ -150,7 +150,7 @@ Set an expression for the dynamic class name of the dropdown menu.
 
 ### Hide empty menu
 
-Select whether to hide the widget when the dropdown menu does not show any items: hide widget, hide dropdown icon only, do not hide.
+Select whether to hide the widget when the dropdown menu does not show any items: hide widget, hide dropdown icon only, do not hide. When the widget is still shown, an empty menu does not open.
 
 ## Usage
 
@@ -223,6 +223,7 @@ Requests for additional features can be posted in the widget's GitHub repository
 -   Added CSS custom properties for the maximum width of menu items, the spacing between a menu item's icon and caption, and the spacing of the icon and the dropdown icon in the menu trigger.
 -   Added the CSS custom property `--widget-actions-dropdown-menu-max-height` for the maximum height of the menu.
 -   Fixed long menus extending beyond the window. The menu now scrolls when it does not fit.
+-   Fixed opening an empty popup when the dropdown menu does not show any items.
 -   Fixed the Enter and Space keys not opening the menu with hover interaction.
 -   Fixed clicking a link without an on click event closing the menu with hover interaction.
 -   Fixed screen readers not announcing a name for Widgets menu items. The menu item's caption is now used as its accessible name.

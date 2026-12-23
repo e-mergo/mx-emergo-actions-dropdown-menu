@@ -130,15 +130,21 @@ export const MenuComponent = forwardRef(
         // Define item in the floating list. The label makes a submenu reachable by typeahead in its parent menu.
         const { ref, index } = useListItem({ label: isNested && !isDisabled ? label : null });
 
-        // A disabled submenu stays closed, also when it becomes disabled while open
-        const isOpen = isOpenState && !isDisabled;
+        // Check whether the menu has any items to show
+        const hasItems = !!children.length;
+
+        // Check whether the menu can be opened. Disabled submenus and empty menus stay closed.
+        const canOpen = !isDisabled && hasItems;
+
+        // Close the menu when it can no longer be opened, also when that happens while it is open
+        const isOpen = isOpenState && canOpen;
 
         // Determine which element triggers the menu
         const triggerKind = getTriggerKind({
             isNested,
             renderMode,
             hasOnClick: !!props.onClick,
-            hasItems: !!children.length,
+            hasItems,
             hideDropdownWhenEmpty,
             actionButtonVisible
         });
@@ -157,7 +163,7 @@ export const MenuComponent = forwardRef(
         const hasNoCaption = isMenuButtonCaptionless(triggerKind, !!label);
 
         // Check whether to show the dropdown icon
-        const showDropdownIcon = isNested || "icon" !== hideDropdownWhenEmpty || !!children.length;
+        const showDropdownIcon = isNested || "icon" !== hideDropdownWhenEmpty || hasItems;
 
         // Check whether the UI is in RTL
         // The Mx global is not available in the Studio Pro preview
@@ -222,23 +228,24 @@ export const MenuComponent = forwardRef(
         // Check whether activating the trigger runs the onClick action instead of opening the menu
         const isActionLink = isLink && isHoverTrigger && !!props.onClick;
 
-        // Define interactions. A disabled submenu cannot be opened by pointer or keyboard.
+        // Define interactions. A disabled submenu or an empty menu cannot be opened by pointer or keyboard.
         const hover = useHover(context, {
-            enabled: !isDisabled && (isNested || "hover" === interaction),
+            enabled: canOpen && (isNested || "hover" === interaction),
             delay: { open: 75 },
             handleClose: safePolygon({ blockPointerEvents: true })
         });
         // With hover interaction the mouse is ignored, but the menu still opens by keyboard, touch and screen readers
         const click = useClick(context, {
-            enabled: !isDisabled && !isActionLink,
+            enabled: canOpen && !isActionLink,
             event: "mousedown",
             toggle: !isNested,
             ignoreMouse: isNested || isHoverTrigger
         });
         const dismiss = useDismiss(context, { bubbles: true });
-        const role = useRole(context, { role: "menu" });
+        // Do not announce a menu when there is none to open
+        const role = useRole(context, { enabled: hasItems, role: "menu" });
         const listNavigation = useListNavigation(context, {
-            enabled: !isDisabled,
+            enabled: canOpen,
             listRef: elementsRef,
             activeIndex,
             nested: isNested,
@@ -310,6 +317,13 @@ export const MenuComponent = forwardRef(
             }),
             [getItemProps, activeIndex, isOpen]
         );
+
+        // Reset the open state of an emptied menu, so it does not reopen by itself when items return
+        useEffect(() => {
+            if (!hasItems) {
+                setIsOpen(false);
+            }
+        }, [hasItems]);
 
         // Trigger 'menuopen' event when the menu is opened
         useEffect(() => {
