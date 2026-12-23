@@ -7,6 +7,7 @@ import {
     getMenuItemList,
     getMenuItemValues,
     isMenuItemShown,
+    prepareMenuItems,
     removeRedundantDividers
 } from "../src/util/menu-helpers";
 
@@ -107,7 +108,7 @@ describe("cleanMenuItemProps", () => {
     });
 
     it("keeps the properties that are added at runtime", () => {
-        const props = { key: 0, children: [], items: [], menuClassName: "menu" };
+        const props = { key: 0, items: [], menuClassName: "menu" };
 
         assert.deepEqual(cleanMenuItemProps({ ...props, unknown: true }, "submenu"), props);
     });
@@ -323,5 +324,167 @@ describe("removeRedundantDividers", () => {
     it("removes the divider next to a divider that is always shown", () => {
         assert.deepEqual(keep(["a", "-x!", "-y", "b"]), ["a", "-x!", "b"]);
         assert.deepEqual(keep(["a", "-x", "-y!", "b"]), ["a", "-y!", "b"]);
+    });
+});
+
+describe("prepareMenuItems", () => {
+    const visible = { value: true };
+
+    /**
+     * Return a visible menu item
+     *
+     * @param  {String} itemType Menu item type.
+     * @param  {String} label    Menu item label.
+     * @param  {Object} props    Other properties of the menu item.
+     * @return {Object} Menu item
+     */
+    const item = (itemType, label, props) => ({ itemType, visible, label: { value: label }, ...props });
+
+    /**
+     * Return the prepared menu items of a flat list
+     *
+     * @param  {Object[]} items  Flat list of menu items.
+     * @param  {Object}   parent Props of the parent menu.
+     * @return {Object[]} Menu item props
+     */
+    const prepare = (items, parent) => prepareMenuItems(createHierarchy(items), parent);
+
+    /**
+     * Return the labels of menu items
+     *
+     * @param  {Object[]} items Menu item props.
+     * @return {String[]} Labels
+     */
+    const labelsOf = items => items.map(({ label }) => label);
+
+    const end = { itemType: "submenuEnd" };
+
+    it("returns only the values that apply to the type", () => {
+        assert.deepEqual(
+            prepare([
+                item("action", "A", {
+                    closeOnClick: { value: true },
+                    buttonStyle: "default",
+                    dividerAlwaysShow: { value: true },
+                    inheritMenuClassName: { value: true },
+                    visibilityAction: createAction()
+                })
+            ]),
+            [{ key: 0, itemType: "action", label: "A", closeOnClick: true, buttonStyle: "default" }]
+        );
+    });
+
+    it("removes items that are invisible or not allowed", () => {
+        const items = [
+            item("action", "A"),
+            item("action", "B", { visible: { value: false } }),
+            item("action", "C", { onClick: createAction({ isAuthorized: false }) }),
+            item("submenu", "D", { visibilityAction: createAction({ isAuthorized: false }) }),
+            item("action", "E"),
+            end
+        ];
+
+        assert.deepEqual(labelsOf(prepare(items)), ["A"]);
+    });
+
+    it("removes boolean items with a read-only attribute", () => {
+        const items = [true, false].map(readOnly =>
+            item("boolean", String(readOnly), { booleanAttribute: { readOnly, value: true } })
+        );
+
+        assert.deepEqual(labelsOf(prepare(items)), ["false"]);
+    });
+
+    it("removes enumeration items that are read-only or have no options to show", () => {
+        const attr = { readOnly: false, universe: ["X"], value: "X" };
+        const items = [
+            item("enumeration", "shown", { enumerationAttribute: attr }),
+            item("enumeration", "read-only", { enumerationAttribute: { ...attr, readOnly: true } }),
+            item("enumeration", "only selected", {
+                enumerationAttribute: attr,
+                enumerationAttributeHideSelected: true
+            })
+        ];
+
+        assert.equal(prepare(items).length, 1);
+        assert.equal(prepare(items)[0].key, 0);
+    });
+
+    it("holds the menu items of a data source, and removes a data source without items", () => {
+        const props = { actionListLabel: { get: ({ name }) => ({ value: name }) }, actionListVisible: visible };
+        const result = prepare([
+            item("actionList", undefined, { ...props, actionListDatasource: { items: [{ id: "1", name: "A" }] } }),
+            item("actionList", undefined, { ...props, actionListDatasource: { items: [] } }),
+            item("actionList", undefined, { ...props, actionListDatasource: {} })
+        ]);
+
+        assert.equal(result.length, 1);
+        assert.deepEqual(result[0].items, [{ key: "1", label: "A" }]);
+    });
+
+    it("holds the menu items of a submenu, and removes submenus without visible items", () => {
+        const hidden = item("action", "hidden", { visible: { value: false } });
+        const result = prepare([
+            item("submenu", "S"),
+            item("action", "A"),
+            item("submenu", "empty"),
+            hidden,
+            end,
+            end,
+            item("submenu", "nested empty"),
+            item("submenu", "empty"),
+            hidden
+        ]);
+
+        assert.deepEqual(labelsOf(result), ["S"]);
+        assert.deepEqual(labelsOf(result[0].items), ["A"]);
+    });
+
+    it("removes dividers that become redundant when other items are not shown", () => {
+        const result = prepare([
+            item("action", "A"),
+            item("divider", "first"),
+            item("action", "hidden", { visible: { value: false } }),
+            item("divider", "second"),
+            item("action", "B"),
+            item("divider", "last"),
+            item("submenu", "empty")
+        ]);
+
+        assert.deepEqual(labelsOf(result), ["A", "second", "B"]);
+    });
+
+    it("keeps dividers that are always shown", () => {
+        const result = prepare([item("action", "A"), item("divider", "last", { dividerAlwaysShow: { value: true } })]);
+
+        assert.deepEqual(labelsOf(result), ["A", "last"]);
+    });
+
+    it("inherits the menu classes of the parent menu only when set", () => {
+        const submenu = (className, inherit) =>
+            item("submenu", className, {
+                submenuClassName: { value: className },
+                inheritMenuClassName: { value: inherit }
+            });
+        const classesOf = (first, second) => {
+            const [outer] = prepare([submenu("outer", first), submenu("inner", second), item("action", "A")], {
+                menuClassName: "root"
+            });
+
+            return [outer, outer.items[0]].map(props => [props.menuClassName, props.submenuClassName]);
+        };
+
+        assert.deepEqual(classesOf(true, true), [
+            ["root", "outer"],
+            ["root outer", "inner"]
+        ]);
+        assert.deepEqual(classesOf(false, true), [
+            [undefined, "outer"],
+            ["outer", "inner"]
+        ]);
+        assert.deepEqual(classesOf(true, false), [
+            ["root", "outer"],
+            [undefined, "inner"]
+        ]);
     });
 });

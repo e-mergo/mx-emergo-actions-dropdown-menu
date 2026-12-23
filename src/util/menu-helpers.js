@@ -1,4 +1,5 @@
 import * as _ from "lodash-es";
+import classNames from "classnames";
 import { keysByMenuItemType, runtimeMenuItemKeys } from "./mappings";
 import { isActionUnavailable, setupActionCallback } from "./action-callback";
 
@@ -238,4 +239,89 @@ export function removeRedundantDividers(items) {
     }
 
     return result;
+}
+
+/**
+ * Return the props of the menu items to render from a list of items in hierarchy
+ *
+ * Reads the Mendix values and removes the items that are not shown: invisible items,
+ * items with an action the user is not allowed to run, read-only attributes, submenus
+ * and lists without items, and redundant dividers.
+ *
+ * @since 1.14.0
+ *
+ * @param  {Array}  list                    Menu items in hierarchy, see {@link createHierarchy}.
+ * @param  {Object} parent                  Optional. Props of the parent menu.
+ * @param  {String} parent.menuClassName    Menu class name of the parent menu.
+ * @param  {String} parent.submenuClassName Submenu class name of the parent menu, when it is a submenu.
+ * @return {Array}                          Menu item props. Submenus and data source items hold their menu items in `items`.
+ */
+export function prepareMenuItems(list, parent = {}) {
+    const menuItems = list
+        // Remove invisible items and unauthorized actions
+        .filter(isMenuItemShown)
+
+        // Setup item properties
+        .map(item => {
+            const props = {
+                ...item,
+                ...getMenuItemValues(item),
+                dividerAlwaysShow: item.dividerAlwaysShow?.value,
+                list: undefined,
+                inheritMenuClassName: undefined
+            };
+
+            switch (item.itemType) {
+                // List of menu items, require items to show
+                case "actionList":
+                    props.items = getMenuItemList(props);
+
+                    if (!props.items.length) return null;
+                    break;
+
+                // Boolean menu item, require an editable attribute
+                case "boolean":
+                    if (props.booleanAttribute.readOnly) return null;
+                    break;
+
+                // Menu items from enumeration, require an editable attribute and options to show
+                case "enumeration":
+                    if (
+                        props.enumerationAttribute.readOnly ||
+                        !getEnumerationOptions(props.enumerationAttribute, props.enumerationAttributeHideSelected)
+                            .length
+                    ) {
+                        return null;
+                    }
+                    break;
+
+                // Submenu, require visible items
+                case "submenu":
+                    props.submenuClassName = item.submenuClassName?.value || undefined;
+
+                    // Inherit all classes of the parent's menu: its inherited menu class and its own submenu class
+                    if (item.inheritMenuClassName?.value) {
+                        props.menuClassName = classNames(parent.menuClassName, parent.submenuClassName) || undefined;
+                    }
+
+                    props.items = prepareMenuItems(item.list, props);
+
+                    if (!props.items.length) return null;
+                    break;
+
+                // Other items have no additional properties
+                default:
+                    break;
+            }
+
+            return props;
+        })
+
+        // Remove nulls
+        .filter(Boolean)
+
+        // Remove unintended attributes
+        .map(props => cleanMenuItemProps(props, props.itemType));
+
+    return removeRedundantDividers(menuItems);
 }

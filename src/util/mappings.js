@@ -49,7 +49,7 @@ export const keysByMenuItemType = {
 };
 
 // Define properties that are added at runtime, which are kept for every menu item type
-export const runtimeMenuItemKeys = ["key", "children", "items", "menuClassName"];
+export const runtimeMenuItemKeys = ["key", "items", "menuClassName"];
 
 // All menu item properties: every property that applies to at least one menu item type
 const allMenuItemKeys = Object.keys(keysByMenuItemType).reduce(

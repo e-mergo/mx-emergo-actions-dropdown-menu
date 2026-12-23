@@ -7,15 +7,7 @@ import { MenuItem } from "./MenuItem";
 import { MenuItemBoolean } from "./MenuItemBoolean";
 import { MenuItemEnum } from "./MenuItemEnum";
 import { MenuItemWidgets } from "./MenuItemWidgets";
-import {
-    cleanMenuItemProps,
-    createHierarchy,
-    getEnumerationOptions,
-    getMenuItemList,
-    getMenuItemValues,
-    isMenuItemShown,
-    removeRedundantDividers
-} from "../util/menu-helpers";
+import { createHierarchy, prepareMenuItems } from "../util/menu-helpers";
 import { isActionUnavailable, setupActionCallback } from "../util/action-callback";
 
 // Define the component that renders each menu item type. Data source items are rendered separately.
@@ -27,6 +19,42 @@ const componentsByMenuItemType = {
     submenu: Menu,
     widgets: MenuItemWidgets
 };
+
+/**
+ * Create menu item elements from a list of prepared menu items
+ *
+ * @param  {Array} list List of menu item props, see {@link prepareMenuItems}.
+ * @return {Array}      Menu item elements
+ */
+const createMenuItems = list =>
+    // Separate the item type, the stable key and the nested items from the component props
+    list.map(({ itemType, key, items, ...props }) => {
+        // List of menu items renders a menu item per data source object
+        if ("actionList" === itemType) {
+            return (
+                <Fragment key={key}>
+                    {items.map(({ key: itemKey, ...itemProps }) => (
+                        <MenuItem key={itemKey} {...itemProps} />
+                    ))}
+                </Fragment>
+            );
+        }
+
+        // Other items render a single component, defaulting to a generic menu item
+        const Component = componentsByMenuItemType[itemType] || MenuItem;
+
+        // Divider setting is only used for removing redundant dividers, not a DOM attribute
+        const componentProps = _.omit(props, "dividerAlwaysShow");
+
+        // Submenus contain their own menu items
+        return "submenu" === itemType ? (
+            <Component key={key} {...componentProps}>
+                {createMenuItems(items)}
+            </Component>
+        ) : (
+            <Component key={key} {...componentProps} />
+        );
+    });
 
 /**
  * DropdownMenu element
@@ -80,125 +108,6 @@ export function DropdownMenu({
     tabIndex,
     style
 }) {
-    /**
-     * Create menu item elements from a list of items in hierarchy
-     *
-     * @param  {Array} list List of items in hierarchy to parse
-     * @return {Array}      Menu item elements
-     */
-    const createMenuItems = (list, parent = {}) => {
-        const menuItems = list
-            // Remove invisible items and unauthorized actions
-            .filter(isMenuItemShown)
-
-            // Setup elements
-            .map(item => {
-                // Prepare props
-                const props = {
-                    ...item,
-                    ...getMenuItemValues(item),
-                    dividerAlwaysShow: item.dividerAlwaysShow?.value,
-                    list: undefined,
-                    inheritMenuClassName: undefined
-                };
-
-                switch (item.itemType) {
-                    // List of menu items
-                    case "actionList": {
-                        // Prepare menu items from list
-                        props.items = getMenuItemList(props);
-
-                        // Require items to show
-                        if (!props.items.length) return null;
-                        break;
-                    }
-
-                    // Boolean menu item
-                    case "boolean":
-                        // Perhaps do not render component
-                        if (props.booleanAttribute.readOnly) return null;
-                        break;
-
-                    // Divider item
-                    case "divider":
-                        break;
-
-                    // Menu items from enumeration
-                    case "enumeration": {
-                        // Perhaps do not render component
-                        if (props.enumerationAttribute.readOnly) return null;
-
-                        // Require options to show
-                        const options = getEnumerationOptions(
-                            props.enumerationAttribute,
-                            props.enumerationAttributeHideSelected
-                        );
-
-                        if (!options.length) return null;
-                        break;
-                    }
-
-                    // Submenu, require visible items
-                    case "submenu": {
-                        // Extend item properties
-                        props.submenuClassName = item.submenuClassName?.value || undefined;
-                        // Inherit all classes of the parent's menu: its inherited menu class and its own submenu class
-                        if (item.inheritMenuClassName?.value) {
-                            props.menuClassName =
-                                classNames(parent.menuClassName, parent.submenuClassName) || undefined;
-                        }
-
-                        // Setup submenu children
-                        props.children = createMenuItems(item.list, props);
-
-                        // Require items to show
-                        if (!props.children.length) return null;
-                        break;
-                    }
-
-                    // Widgets item
-                    case "widgets":
-                        break;
-
-                    // Generic menu item
-                    default:
-                        break;
-                }
-
-                return props;
-            })
-
-            // Remove nulls
-            .filter(Boolean)
-
-            // Remove unintended attributes
-            .map(props => cleanMenuItemProps(props, props.itemType));
-
-        return (
-            removeRedundantDividers(menuItems)
-                // Setup elements
-                // Separate the item type and the stable key from the component props
-                .map(({ itemType, key, ...props }) => {
-                    // List of menu items renders a menu item per data source object
-                    if ("actionList" === itemType) {
-                        return (
-                            <Fragment key={key}>
-                                {props.items.map(({ key: itemKey, ...itemProps }) => (
-                                    <MenuItem key={itemKey} {...itemProps} />
-                                ))}
-                            </Fragment>
-                        );
-                    }
-
-                    // Other items render a single component, defaulting to a generic menu item
-                    const Component = componentsByMenuItemType[itemType] || MenuItem;
-
-                    // Divider setting is only used for removing redundant dividers, not a DOM attribute
-                    return <Component key={key} {..._.omit(props, "dividerAlwaysShow")} />;
-                })
-        );
-    };
-
     return (
         <Menu
             className={classNames(
@@ -230,9 +139,7 @@ export function DropdownMenu({
             tabIndex={tabIndex || 0}
             style={style}
         >
-            {createMenuItems(createHierarchy(items), {
-                menuClassName: menuClassName
-            })}
+            {createMenuItems(prepareMenuItems(createHierarchy(items), { menuClassName }))}
         </Menu>
     );
 }
