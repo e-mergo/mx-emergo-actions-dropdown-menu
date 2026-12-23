@@ -54,7 +54,7 @@ Set whether the button is decorated with a border.
 
 ### Interaction
 
-Set the interaction method of the menu: open the menu on click or on hover.
+Set the interaction method of the menu: open the menu on click or on hover. With hover interaction the menu also opens with the Enter and Space keys. The exception is a link with an on click event: Enter then runs the event, and the arrow up and down keys open the menu.
 
 ### Position
 
@@ -220,6 +220,8 @@ Requests for additional features can be posted in the widget's GitHub repository
 -   Added Studio Pro warnings for a menu button without caption or _Accessible label_, and for a Widgets menu item without caption.
 -   Added the _Visible for roles of_ setting for menu items, to show a menu item only to users with certain module roles.
 -   Added CSS custom properties for the maximum width of menu items, the spacing between a menu item's icon and caption, and the spacing of the icon and the dropdown icon in the menu trigger.
+-   Fixed the Enter and Space keys not opening the menu with hover interaction.
+-   Fixed clicking a link without an on click event closing the menu with hover interaction.
 -   Fixed screen readers not announcing a name for Widgets menu items. The menu item's caption is now used as its accessible name.
 -   Fixed _Inherit menu class_ for nested submenus. A nested submenu now inherits all class names of its parent submenu's menu, including the parent submenu's own _Menu class_.
 

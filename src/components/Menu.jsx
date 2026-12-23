@@ -204,17 +204,24 @@ export const MenuComponent = forwardRef(
             whileElementsMounted: autoUpdate
         });
 
+        // Check whether the root menu opens on hover
+        const isHoverTrigger = !isNested && "hover" === interaction;
+
+        // Check whether activating the trigger runs the onClick action instead of opening the menu
+        const isActionLink = isLink && isHoverTrigger && !!props.onClick;
+
         // Define interactions. A disabled submenu cannot be opened by pointer or keyboard.
         const hover = useHover(context, {
             enabled: !isDisabled && (isNested || "hover" === interaction),
             delay: { open: 75 },
             handleClose: safePolygon({ blockPointerEvents: true })
         });
+        // With hover interaction the mouse is ignored, but the menu still opens by keyboard, touch and screen readers
         const click = useClick(context, {
-            enabled: !isDisabled && (isNested || "click" === interaction),
+            enabled: !isDisabled && !isActionLink,
             event: "mousedown",
             toggle: !isNested,
-            ignoreMouse: isNested
+            ignoreMouse: isNested || isHoverTrigger
         });
         const dismiss = useDismiss(context, { bubbles: true });
         const role = useRole(context, { role: "menu" });
@@ -272,8 +279,8 @@ export const MenuComponent = forwardRef(
                               // The link's onClick event is only exposed when using hover interaction
                               // so the link is actionable while the menu still opens. For click
                               // interaction no action should run when clicking to open the menu.
-                              if ("hover" === interaction) {
-                                  props.onClick?.(event);
+                              if (isActionLink) {
+                                  props.onClick(event);
                                   tree.events.emit("click");
                               }
                           }
