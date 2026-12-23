@@ -105,6 +105,7 @@ The following attributes may be set on a menu item:
 -   On click event
 -   Close on click
 -   Visible
+-   Visible for roles of
 -   Always show
 -   Disabled
 -   Class
@@ -113,11 +114,35 @@ The following attributes may be set on a menu item:
 
 Use _Disabled_ to show a menu item that cannot be clicked, for example when the user may see an action but cannot run it in the current state. Disabled menu items are greyed out and skipped when navigating the menu with the keyboard. This applies to _Action_, _Boolean_, _Data source_, _Enumeration_ and _Submenu_ menu items. A disabled submenu cannot be opened. For _Enumeration_ menu items the expression applies to all options. Menu items are also disabled when their on click action cannot be executed or is still executing. Menu items whose on click action the user is not allowed to run are hidden.
 
+Use _Visible for roles of_ to show a menu item only to users with certain module roles, see Menu item visibility per module role.
+
 Use _Menu class_ on a _Submenu_ menu item to set the class name of the submenu. Set _Inherit menu class_ to true to also apply the class names of the parent menu. For a submenu in the dropdown menu, that is the dropdown menu's _Menu class_. For a nested submenu, that is both the menu class the parent submenu inherited and the parent submenu's own _Menu class_.
 
 _Divider_ menu items are removed automatically when they do not separate other menu items: a first divider without a caption, a last divider, or a divider that is followed by another divider. Of subsequent dividers only the last one is shown. Set the _Always show_ expression to true to keep a divider in place regardless. A divider that directly follows a divider that is always shown is then removed instead. _Always show_ does not override _Visible_.
 
 Tip: clicking a _Boolean_ or _Enumeration_ menu item results in setting a new value in the related attribute, but the changes are **not** committed. To commit the changes in the attribute, use the onClick action to trigger a microflow in which the change is processed and committed. If the change is not committed, any triggered rollback (Cancel changes) will result in losing the change.
+
+### Menu item visibility per module role
+
+Menu items whose on click action the user is not allowed to run are hidden automatically. To hide a menu item by module role in other cases, set _Visible for roles of_ in the menu item's Visibility settings. Examples are a _Widgets_ menu item, a _Divider_ with a caption, a whole _Submenu_, or an action that the user may run elsewhere in the app but should not see in this menu.
+
+Select a microflow or nanoflow for this setting. The widget never runs it. It only checks whether the module roles of the user are allowed to run it, and hides the menu item when they are not. The module roles are therefore selected in Studio Pro, and keep working when a role is renamed.
+
+Example: show a _Submenu_ with management actions only to users with the module role _Manager_ or _Administrator_.
+
+1.  Create an empty nanoflow without parameters, for example `NOOP_VisibleForManagers`. Describe in its documentation that it is only used for visibility.
+2.  In the properties of the nanoflow, set the allowed roles to _Manager_ and _Administrator_.
+3.  Open the _Submenu_ menu item in the widget and set _Visible for roles of_ to _Call a nanoflow_, with `NOOP_VisibleForManagers`.
+
+Users with at least one of these module roles now see the submenu. For other users the submenu and all menu items in it are hidden. Use the same nanoflow for every menu item that should be visible to the same roles.
+
+Some details to keep in mind:
+
+-   The setting is combined with the other visibility rules. A menu item is shown only when _Visible_ is true, the user is allowed to run the on click action, and the user is allowed to run the action in _Visible for roles of_.
+-   When the setting is empty (_Do nothing_), the menu item is not restricted by this setting.
+-   For _Data source_ and _Enumeration_ menu items the setting applies to all items in the list. Use _Visible_ to show or hide individual data source items.
+-   Actions without allowed roles, like _Close page_ or _Open link_, do not restrict the menu item.
+-   Hiding a menu item does not secure the action behind it. Always set the allowed roles on the microflows, nanoflows and pages that the menu items use as well.
 
 ### Menu class
 
@@ -193,6 +218,7 @@ Requests for additional features can be posted in the widget's GitHub repository
 #### 1.14.0 - 20261207
 
 -   Added Studio Pro warnings for a menu button without caption or _Accessible label_, and for a Widgets menu item without caption.
+-   Added the _Visible for roles of_ setting for menu items, to show a menu item only to users with certain module roles.
 -   Added CSS custom properties for the maximum width of menu items, the spacing between a menu item's icon and caption, and the spacing of the icon and the dropdown icon in the menu trigger.
 -   Fixed screen readers not announcing a name for Widgets menu items. The menu item's caption is now used as its accessible name.
 -   Fixed _Inherit menu class_ for nested submenus. A nested submenu now inherits all class names of its parent submenu's menu, including the parent submenu's own _Menu class_.

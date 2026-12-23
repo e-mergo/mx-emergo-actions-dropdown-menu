@@ -5,16 +5,20 @@ import { isActionUnavailable, setupActionCallback } from "./action-callback";
 /**
  * Return whether a menu item is shown
  *
- * A menu item is shown when it is visible and the user is allowed to run its on click action.
+ * A menu item is shown when it is visible and the user is allowed to run both its on click
+ * action and its visibility action. The visibility action is only used for checking the
+ * module roles of the user and is never executed.
  *
  * @since 1.13.0
  *
- * @param  {Object}  item         Menu item with Mendix values.
- * @param  {Object}  item.visible Visibility value.
- * @param  {Object}  item.onClick On click action, or undefined when there is no action.
- * @return {Boolean}              Whether the menu item is shown
+ * @param  {Object}  item                  Menu item with Mendix values.
+ * @param  {Object}  item.visible          Visibility value.
+ * @param  {Object}  item.onClick          On click action, or undefined when there is no action.
+ * @param  {Object}  item.visibilityAction Visibility action, or undefined when there is no action.
+ * @return {Boolean}                       Whether the menu item is shown
  */
-export const isMenuItemShown = ({ visible, onClick }) => !!visible?.value && (!onClick || onClick.isAuthorized);
+export const isMenuItemShown = ({ visible, onClick, visibilityAction }) =>
+    !!visible?.value && [onClick, visibilityAction].every(action => !action || action.isAuthorized);
 
 /**
  * Return the runtime values of the properties that menu items have in common
@@ -22,7 +26,7 @@ export const isMenuItemShown = ({ visible, onClick }) => !!visible?.value && (!o
  * @since 1.13.0
  *
  * @param  {Object} item Menu item with Mendix values.
- * @return {Object}      Parsed property values. The visibility is cleared, as it is not a DOM attribute.
+ * @return {Object}      Parsed property values. The visibility properties are cleared, as they are not DOM attributes.
  */
 export const getMenuItemValues = item => ({
     className: item.className?.value,
@@ -33,7 +37,8 @@ export const getMenuItemValues = item => ({
 
     // Disable by expression, or when the action cannot be executed or is executing
     disabled: item.disabled?.value || isActionUnavailable(item.onClick) || undefined,
-    visible: undefined
+    visible: undefined,
+    visibilityAction: undefined
 });
 
 /**

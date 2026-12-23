@@ -1,5 +1,5 @@
 // Define properties that most menu item types have in common
-const commonKeys = ["itemType", "visible", "className"];
+const commonKeys = ["itemType", "visible", "visibilityAction", "className"];
 
 // Define caption properties for menu items
 const captionKeys = ["label", "subtitle"];
@@ -22,6 +22,7 @@ export const keysByMenuItemType = {
         "actionListOnClick",
         "actionListCloseOnClick",
         "actionListVisible",
+        "visibilityAction",
         "actionListDisabled",
         "actionListClassName"
     ],
