@@ -2,6 +2,7 @@
     // Menu container
     --widget-actions-dropdown-menu-min-width: 140px;
     --widget-actions-dropdown-menu-max-width: none;
+    --widget-actions-dropdown-menu-max-height: 100vh;
     --widget-actions-dropdown-menu-bg: var(--btn-default-bg, #fff);
     --widget-actions-dropdown-menu-border-width: var(--border-width-default, 1px);
     --widget-actions-dropdown-menu-border-color: var(--btn-default-border-color, #e7e7e9);
@@ -85,6 +86,12 @@
 .actions-dropdown-menu-popup {
     display: flex;
     flex-direction: column;
+    // Scroll long menus. The available height is set by the widget when positioning the menu.
+    max-height: min(
+        var(--widget-actions-dropdown-menu-available-height, 100vh),
+        var(--widget-actions-dropdown-menu-max-height)
+    );
+    overflow-y: auto;
     box-shadow: var(--widget-actions-dropdown-menu-box-shadow);
     background-color: var(--widget-actions-dropdown-menu-bg);
     border-radius: calc(var(--widget-actions-dropdown-menu-border-radius) + 2px); // Hide behind menu-items
@@ -93,6 +100,7 @@
     .menu-item {
         display: flex;
         flex-direction: row;
+        flex-shrink: 0; // Keep the item height when the menu scrolls
         align-items: center;
         gap: var(--widget-actions-dropdown-menu-item-gap);
         min-width: var(--widget-actions-dropdown-menu-min-width);

@@ -181,6 +181,7 @@ Some CSS custom properties are defined to allow for more detailed control over w
 // Menu container
 --widget-actions-dropdown-menu-min-width
 --widget-actions-dropdown-menu-max-width
+--widget-actions-dropdown-menu-max-height
 --widget-actions-dropdown-menu-bg
 --widget-actions-dropdown-menu-border-width
 --widget-actions-dropdown-menu-border-color
@@ -220,6 +221,8 @@ Requests for additional features can be posted in the widget's GitHub repository
 -   Added Studio Pro warnings for a menu button without caption or _Accessible label_, and for a Widgets menu item without caption.
 -   Added the _Visible for roles of_ setting for menu items, to show a menu item only to users with certain module roles.
 -   Added CSS custom properties for the maximum width of menu items, the spacing between a menu item's icon and caption, and the spacing of the icon and the dropdown icon in the menu trigger.
+-   Added the CSS custom property `--widget-actions-dropdown-menu-max-height` for the maximum height of the menu.
+-   Fixed long menus extending beyond the window. The menu now scrolls when it does not fit.
 -   Fixed the Enter and Space keys not opening the menu with hover interaction.
 -   Fixed clicking a link without an on click event closing the menu with hover interaction.
 -   Fixed screen readers not announcing a name for Widgets menu items. The menu item's caption is now used as its accessible name.

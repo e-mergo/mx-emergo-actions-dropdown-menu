@@ -17,6 +17,7 @@ import {
     offset,
     flip,
     shift,
+    size,
     autoUpdate,
     safePolygon,
     useFloatingTree,
@@ -197,7 +198,18 @@ export const MenuComponent = forwardRef(
                 flip(),
 
                 // Shift menu when lacking space
-                shift({ padding: 10 })
+                shift({ padding: 10 }),
+
+                // Provide the available height to the styles, so a long menu scrolls instead of leaving the window
+                size({
+                    padding: 10,
+                    apply({ availableHeight, elements }) {
+                        elements.floating.style.setProperty(
+                            "--widget-actions-dropdown-menu-available-height",
+                            `${Math.max(0, availableHeight)}px`
+                        );
+                    }
+                })
             ],
 
             // Update menu position when interacting with the page
