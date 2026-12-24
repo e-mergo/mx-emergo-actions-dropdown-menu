@@ -216,7 +216,7 @@ Requests for additional features can be posted in the widget's GitHub repository
 
 ## Changelog
 
-#### 1.14.0 - 20261207
+#### 1.14.0 - 20261224
 
 -   Added Studio Pro warnings for a menu button without caption or _Accessible label_, and for a Widgets menu item without caption.
 -   Added the _Visible for roles of_ setting for menu items, to show a menu item only to users with certain module roles.
