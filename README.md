@@ -89,7 +89,7 @@ Set the menu items of the dropdown menu. Choose from the following types of menu
 -   **Divider** This type defines a dividing line with an optional caption.
 -   **Submenu** This type indicates the start of a subset of menu items.
 -   **Submenu end** This type indicates the end of a submenu.
--   **Widgets** This type defines a menu item that contains widget content.
+-   **Widgets** This type defines a menu item that contains widget content. Interactive widgets in the content, like input fields, drop-downs or buttons, are not recommended. The menu uses the mouse and keyboard for its own navigation, so input fields lose focus and cannot be typed in. Use content that is not interactive itself, like text, icons or images.
 
 The list of menu items is a flat list, which means that submenus are not defined in a visual hierarchy. Submenus are defined as menu items just like actions. Start a submenu of actions with a menu item of type _Submenu_ and end a submenu with a menu item of type _Submenu end_. Submenus without a subsequent _Submenu end_ will contain all subsequent menu items. There is no limit to the amount of nested submenus.
 

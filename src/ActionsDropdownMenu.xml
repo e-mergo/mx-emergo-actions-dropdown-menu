@@ -235,7 +235,8 @@ Start a submenu of actions with a menu item of type 'Submenu' and end a submenu 
                             </property>
                             <property key="itemContent" type="widgets">
                                 <caption>Widget Content</caption>
-                                <description />
+                                <description
+                                >Use content that is not interactive itself, like text, icons or images. Interactive widgets, like input fields, are not recommended.</description>
                             </property>
                         </propertyGroup>
                         <propertyGroup caption="Events">
