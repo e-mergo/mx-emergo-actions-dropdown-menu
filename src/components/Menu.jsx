@@ -28,6 +28,7 @@ import {
 import classNames from "classnames";
 import { MenuContext } from "./MenuContext";
 import { TriggerElement } from "./TriggerElement";
+import { containEscapeKey } from "../util/escape-key";
 import { getStackingLayer } from "../util/stacking-layer";
 import { getTriggerKind, isMenuButtonCaptionless, isSplitKind, TriggerKind } from "../util/trigger-kind";
 
@@ -188,7 +189,15 @@ export const MenuComponent = forwardRef(
             open: isOpen,
 
             // Change open/close menu
-            onOpenChange: setIsOpen,
+            onOpenChange(open, event, reason) {
+                // Closing the menu with Escape should not also close the pop-up page that contains it.
+                // Submenus leave this to the root menu, which closes on the same event.
+                if (!isNested && "escape-key" === reason) {
+                    containEscapeKey(event);
+                }
+
+                setIsOpen(open);
+            },
 
             // Menu placement
             placement: isNested ? (isRtl ? "left-start" : "right-start") : `${position}-${alignment}`, // "bottom-start", "top-end", etc.
