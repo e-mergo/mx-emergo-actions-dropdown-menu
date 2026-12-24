@@ -222,6 +222,7 @@ Requests for additional features can be posted in the widget's GitHub repository
 -   Added the _Visible for roles of_ setting for menu items, to show a menu item only to users with certain module roles.
 -   Added CSS custom properties for the maximum width of menu items, the spacing between a menu item's icon and caption, and the spacing of the icon and the dropdown icon in the menu trigger.
 -   Added the CSS custom property `--widget-actions-dropdown-menu-max-height` for the maximum height of the menu.
+-   Fixed the menu opening behind the pop-up page that contains the widget. The CSS custom property `--widget-actions-dropdown-menu-z-index` is now the minimum z-index of the menu.
 -   Fixed long menus extending beyond the window. The menu now scrolls when it does not fit.
 -   Fixed opening an empty popup when the dropdown menu does not show any items.
 -   Fixed the Enter and Space keys not opening the menu with hover interaction.

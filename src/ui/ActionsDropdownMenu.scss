@@ -95,7 +95,8 @@
     box-shadow: var(--widget-actions-dropdown-menu-box-shadow);
     background-color: var(--widget-actions-dropdown-menu-bg);
     border-radius: calc(var(--widget-actions-dropdown-menu-border-radius) + 2px); // Hide behind menu-items
-    z-index: var(--widget-actions-dropdown-menu-z-index); // Above data-grid headers
+    // Above data-grid headers, and above the layer of the menu trigger, which is set by the widget when opening the menu
+    z-index: max(var(--widget-actions-dropdown-menu-z-index), var(--widget-actions-dropdown-menu-layer-z-index, 0));
 
     .menu-item {
         display: flex;

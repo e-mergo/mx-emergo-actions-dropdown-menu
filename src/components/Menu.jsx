@@ -28,6 +28,7 @@ import {
 import classNames from "classnames";
 import { MenuContext } from "./MenuContext";
 import { TriggerElement } from "./TriggerElement";
+import { getStackingLayer } from "../util/stacking-layer";
 import { getTriggerKind, isMenuButtonCaptionless, isSplitKind, TriggerKind } from "../util/trigger-kind";
 
 /**
@@ -218,8 +219,17 @@ export const MenuComponent = forwardRef(
                 })
             ],
 
-            // Update menu position when interacting with the page
-            whileElementsMounted: autoUpdate
+            whileElementsMounted(reference, floating, update) {
+                // Show the menu just above the layer of its trigger, like a pop-up page. Submenus share the layer of their parent menu.
+                const layer = getStackingLayer(reference);
+                floating.style.setProperty(
+                    "--widget-actions-dropdown-menu-layer-z-index",
+                    `${isNested ? layer : layer + 1}`
+                );
+
+                // Update menu position when interacting with the page
+                return autoUpdate(reference, floating, update);
+            }
         });
 
         // Check whether the root menu opens on hover
